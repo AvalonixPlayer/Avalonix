@@ -157,3 +157,16 @@ pub async fn get_shuffle_state(
 ) -> Result<bool, String> {
     play_queue.lock_unw().use_guard(|guard| Ok(guard.shuffle))
 }
+
+#[tauri::command]
+pub async fn swap_tracks(
+    play_queue: tauri::State<'_, Arc<Mutex<PlayQueue>>>,
+    selected_track_index: usize,
+    swap_track_index: usize,
+) -> Result<(), String> {
+    play_queue.lock_unw().use_guard(|guard| {
+        guard
+            .swap_tracks(selected_track_index, swap_track_index)
+            .map_err(|err| err.to_string())
+    })
+}

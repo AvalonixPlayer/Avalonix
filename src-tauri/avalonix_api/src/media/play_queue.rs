@@ -251,16 +251,44 @@ impl PlayQueue {
 
     pub fn start_by_uuid(&mut self, uuid: String) -> Result<()> {
         self.media_player.lock_unw().stop();
-        if let Some(index) = self
-            .tracks_uuids_in_queue_shuffled
-            .iter()
-            .position(|x| *x == uuid)
-        {
+        let tracks_uuids = match self.shuffle {
+            true => &self.tracks_uuids_in_queue_shuffled,
+            false => &self.tracks_uuids_in_queue_real,
+        };
+        if let Some(index) = tracks_uuids.iter().position(|x| *x == uuid) {
             self.force_back = true;
             self.current_uuid_index = index;
             Ok(())
         } else {
             bail!("no uuid in queue")
         }
+    }
+
+    pub fn swap_tracks(
+        &mut self,
+        selected_track_index: usize,
+        swap_track_index: usize,
+    ) -> Result<()> {
+        match self.shuffle {
+            true => {
+                let item = self
+                    .tracks_uuids_in_queue_shuffled
+                    .remove(selected_track_index);
+                self.tracks_uuids_in_queue_shuffled
+                    .insert(swap_track_index, item);
+            }
+            false => {
+                let item = self.tracks_uuids_in_queue_real.remove(selected_track_index);
+                self.tracks_uuids_in_queue_real
+                    .insert(swap_track_index, item);
+            }
+        }
+
+        self.current_uuid_index = swap_track_index;
+        self.events_sender
+            .lock_unw()
+            .send(Event::UpdateQueue)
+            .unwrap();
+        Ok(())
     }
 }

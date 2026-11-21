@@ -93,8 +93,66 @@ async function fillQueue() {
     const lastInsertedElement = tracksList!.lastElementChild as HTMLElement;
 
     if (lastInsertedElement) {
+      lastInsertedElement.draggable = true;
       observer.observe(lastInsertedElement)
     }
+  });
+
+  let dragElementIndex = 0;
+  let swapIndex = 0;
+  let tracksArray = Array.from(tracksList!.children);
+
+  tracksList?.addEventListener("dragstart", (evt) => {
+    const target = (evt.target as HTMLElement);
+    dragElementIndex = tracksArray.indexOf(target);
+    target.classList.add("drag");
+  });
+
+  tracksList?.addEventListener("dragend", async (evt) => {
+    (evt.target as HTMLElement).classList.remove("drag");
+
+    let everyCurrent = Object.values(tracksList.getElementsByClassName("drag-drop-cur")).flat();
+
+    everyCurrent?.forEach((c) => {
+      c.classList.remove("drag-drop-cur");
+    })
+
+    if (dragElementIndex == -1 || swapIndex == -1) {
+      return;
+    }
+
+    let draging = tracksList?.children[dragElementIndex] as HTMLElement;
+    let swap = tracksList?.children[swapIndex] as HTMLElement;
+
+    if (draging === swap) {
+      return;
+    }
+
+    await invoke("swap_tracks", { selectedTrackIndex: dragElementIndex, swapTrackIndex: swapIndex });
+  });
+
+  tracksList?.addEventListener("dragover", (evt) => {
+    evt.preventDefault();
+
+    const activeElement = tracksList.querySelector(`.drag`) as HTMLElement;
+
+    let everyCurrent = Object.values(tracksList.getElementsByClassName("drag-drop-cur")).flat();
+
+    everyCurrent?.forEach((c) => {
+      c.classList.remove("drag-drop-cur");
+    })
+
+    const currentElement = (evt.target as HTMLElement).closest("[draggable=true]");
+    currentElement?.classList.add("drag-drop-cur");
+
+    const isMoveable = activeElement !== currentElement;
+
+    if (!isMoveable) {
+      swapIndex = -1;
+        return;
+    }
+
+    swapIndex = tracksArray.indexOf(currentElement!);
   });
 }
 

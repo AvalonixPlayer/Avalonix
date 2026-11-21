@@ -14,9 +14,6 @@
     transition: ease 0.2s;
 }
 
-.button-image > img{
-    user-select: none;
-}
 
 .button.left-panel-button {
     --button-scale: 110%;
@@ -188,4 +185,12 @@
 #create-new-playlist > img {
     width: 50px;
     height: 50px;
+}
+
+.drag {
+    opacity: 0.5;
+}
+
+.drag-drop-cur {
+    opacity: 0.2;
 }
