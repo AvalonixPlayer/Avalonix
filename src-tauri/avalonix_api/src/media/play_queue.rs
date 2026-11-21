@@ -172,14 +172,12 @@ impl PlayQueue {
             }
             self.tracks_uuids_in_queue_real.remove(index);
 
-            if self.shuffle {
-                let p = self
-                    .tracks_uuids_in_queue_shuffled
-                    .iter()
-                    .position(|x| *x == uuid)
-                    .unwrap();
-                self.tracks_uuids_in_queue_shuffled.remove(p);
-            }
+            let p = self
+                .tracks_uuids_in_queue_shuffled
+                .iter()
+                .position(|x| *x == uuid)
+                .unwrap();
+            self.tracks_uuids_in_queue_shuffled.remove(p);
             if index == self.current_uuid_index {
                 self.media_player.lock_unw().stop();
             }
