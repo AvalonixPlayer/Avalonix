@@ -56,9 +56,8 @@ impl PlayQueue {
         player: Arc<Mutex<MediaPlayer>>,
         db: Arc<RwLock<DB>>,
     ) -> Result<()> {
-        let empty = player.lock_unw().empty();
-
         let mut queue = queue.lock_unw();
+        let empty = player.lock_unw().empty();
 
         if queue.tracks_uuids_in_queue_real.len() == 0 {
             queue.current_uuid_index = 0;
