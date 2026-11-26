@@ -1,7 +1,8 @@
 use std::{
     collections::BTreeMap,
     format, fs,
-    sync::{Arc, Mutex, mpsc::Sender}, vec,
+    sync::{Arc, Mutex, mpsc::Sender},
+    vec,
 };
 
 use anyhow::{Result, anyhow};
@@ -12,10 +13,7 @@ use rkyv::rancor::Error;
 use crate::{
     disk::{
         disk_paths::avalonix_db,
-        sort_by::{
-            SortBy,
-            SortTracks,
-        },
+        sort_by::{SortBy, SortTracks},
         user::settings::UserSettings,
     },
     events::Event,
@@ -206,6 +204,7 @@ impl DB {
         &self,
         media_type: MediaType,
         sort_by: SortBy,
+        name_filter: String,
     ) -> Result<BTreeMap<String, Vec<String>>> {
         let mut result: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
 
@@ -225,6 +224,11 @@ impl DB {
             let key = match sort_by {
                 SortBy::SortTracks(ref sort) => {
                     let val: Track = rkyv::from_bytes::<Track, Error>(&val)?;
+                    if name_filter.len() != 0 {
+                        if !val.name_starts_with(&name_filter) {
+                            continue;
+                        }
+                    }
                     match sort {
                         SortTracks::ByName => {
                             n = val.title.clone();
@@ -242,6 +246,11 @@ impl DB {
                 }
                 SortBy::SortAlbums(ref sort) => {
                     let val: Album = rkyv::from_bytes::<Album, Error>(&val)?;
+                    if name_filter.len() != 0 {
+                        if !val.name_starts_with(&name_filter) {
+                            continue;
+                        }
+                    }
                     match sort {
                         super::sort_by::SortAlbums::ByName => {
                             n = val.title.clone();
@@ -256,6 +265,11 @@ impl DB {
                 }
                 SortBy::SortPerformers(ref sort) => {
                     let val: Performer = rkyv::from_bytes::<Performer, Error>(&val)?;
+                    if name_filter.len() != 0 {
+                        if !val.name_starts_with(&name_filter) {
+                            continue;
+                        }
+                    }
                     match sort {
                         super::sort_by::SortPerformers::ByName => {
                             n = val.title.clone();
@@ -269,6 +283,11 @@ impl DB {
                 }
                 SortBy::SortPlaylists(ref sort) => {
                     let val: Playlist = rkyv::from_bytes::<Playlist, Error>(&val)?;
+                    if name_filter.len() != 0 {
+                        if !val.name_starts_with(&name_filter) {
+                            continue;
+                        }
+                    }
                     match sort {
                         super::sort_by::SortPlaylists::ByName => {
                             n = val.title.clone();

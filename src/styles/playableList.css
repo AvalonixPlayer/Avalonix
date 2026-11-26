@@ -3,7 +3,6 @@
     flex-direction: column;
     padding-top: 70px;
     top: 50px;
-    height: 100%;
     width: 100%;
 }
 
@@ -26,4 +25,8 @@
 
 #queue-list {
     padding-top: 15px;
+}
+
+.search-list {
+    padding-top: 10px;
 }

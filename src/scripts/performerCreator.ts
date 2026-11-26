@@ -4,7 +4,7 @@ import { PlayableResult } from "../bindings/PlayableResult";
 import { addMediaToQueue } from "./playQueue";
 import { ContextMenu } from "./contextMenu";
 
-const performerButtonTemplate = (performer_uuid: string): string =>
+export const performerButtonTemplate = (performer_uuid: string): string =>
   `<div class="button playable performer-button" data-uuid="${performer_uuid}">
     <div>
       <h4 class="performer-title"></h3>
@@ -28,12 +28,31 @@ export async function fillPerformersLibrary() {
 async function spawn(sortBy: string) {
   let performersSets = await invoke<Record<string, string[]>>("get_playables_ids", {
     mediaType: "Performer",
-    sortBy: {SortPerformers: sortBy}
+    sortBy: { SortPerformers: sortBy },
+    nameFilter: ""
   }).catch(() => console.error("Error while getting performers in library ids"));
 
   let performers = document.getElementById("performers-list");
   performers!.innerHTML = "";
 
+  const allIds = performersSets ? Object.values(performersSets).flat() : [];
+
+  let observer = await observePerformers();
+
+  allIds?.forEach(id => {
+    let trackButton = performerButtonTemplate(id);
+
+    performers!.insertAdjacentHTML("beforeend", trackButton);
+
+    const lastInsertedElement = performers!.lastElementChild as HTMLElement;
+
+    if (lastInsertedElement) {
+      observer.observe(lastInsertedElement)
+    }
+  });
+}
+
+export async function observePerformers() {
   const observer = new IntersectionObserver(
     (enteries, observer) => {
       enteries.forEach(async (entry) => {
@@ -71,19 +90,5 @@ async function spawn(sortBy: string) {
     },
 
   );
-
-
-  const allIds = performersSets ? Object.values(performersSets).flat() : [];
-
-  allIds?.forEach(id => {
-    let trackButton = performerButtonTemplate(id);
-
-    performers!.insertAdjacentHTML("beforeend", trackButton);
-
-    const lastInsertedElement = performers!.lastElementChild as HTMLElement;
-
-    if (lastInsertedElement) {
-      observer.observe(lastInsertedElement)
-    }
-  });
+  return observer;
 }

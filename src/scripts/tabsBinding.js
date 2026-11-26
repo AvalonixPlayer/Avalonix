@@ -1,6 +1,7 @@
 import { fillAlbumsLibrary } from "./albumsCreator";
 import { fillPerformersLibrary } from "./performerCreator";
 import { fillPlaylistsLibrary as fillPlaylistsLibrary } from "./playlistsCreator";
+import { resetSearchMedia } from "./searchMedia";
 import { fillTracksLibrary } from "./tracksCreator";
 
 const sections = Array.from(
@@ -25,6 +26,7 @@ export async function initTabs() {
     document.getElementById(tab[0]).addEventListener("click", async () => {
       disable_all();
       sections.find((x) => x.id == tab[1]).style.display = "flex";
+      if (i == 0) await resetSearchMedia();
       if (i == 1) await fillTracksLibrary();
       if (i == 2) await fillAlbumsLibrary();
       if (i == 3) await fillPerformersLibrary();

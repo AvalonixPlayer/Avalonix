@@ -25,10 +25,11 @@ pub async fn get_playables_ids(
     db: tauri::State<'_, Arc<RwLock<DB>>>,
     media_type: MediaType,
     sort_by: SortBy,
+    name_filter: String,
 ) -> Result<BTreeMap<String, Vec<String>>, String> {
     db.read()
         .unwrap()
-        .get_uuids(media_type, sort_by)
+        .get_uuids(media_type, sort_by, name_filter)
         .map_err(|err| err.to_string())
 }
 

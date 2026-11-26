@@ -35,12 +35,35 @@ export async function fillAlbumsLibrary() {
 async function spawn(sortBy: string) {
   let albums_ids = await invoke<Record<string, string[]>>("get_playables_ids", {
     mediaType: "Album",
-    sortBy: {SortAlbums: sortBy}
+    sortBy: { SortAlbums: sortBy },
+    nameFilter: ""
   }).catch(() => console.error("Error while getting albums ids"));
 
   let list = document.getElementById("albums-list");
   list!.innerHTML = "";
 
+  for (let i = 0; i < Object.keys(albums_ids!).length; i++) {
+    let key = Object.keys(albums_ids!)[i];
+    let htmlSet = albumSetTemplate(key);
+
+    list!.insertAdjacentHTML("beforeend", htmlSet);
+
+    let albumsList = (list?.lastElementChild as HTMLElement).querySelector("div");
+
+    let observer = await observeAlbums();
+
+    albums_ids![key]!.forEach((id) => {
+      let album = albumTemplate(id);
+      albumsList!.insertAdjacentHTML("beforeend", album);
+
+      const lastInsertedElement = albumsList!.lastElementChild as HTMLElement;
+
+      observer.observe(lastInsertedElement);
+    });
+  }
+}
+
+export async function observeAlbums() {
   const observer = new IntersectionObserver(
     (enteries, observer) => {
       enteries.forEach(async (entry) => {
@@ -92,25 +115,5 @@ async function spawn(sortBy: string) {
       threshold: 0.1,
     },
   );
-
-  for (let i = 0; i < Object.keys(albums_ids!).length; i++) {
-    let key = Object.keys(albums_ids!)[i];
-    let htmlSet = albumSetTemplate(key);
-
-    list!.insertAdjacentHTML("beforeend", htmlSet);
-
-    let albumsList = (list?.lastElementChild as HTMLElement).querySelector("div");
-
-    albums_ids![key]!.forEach((id) => {
-      let album = albumTemplate(id);
-      albumsList!.insertAdjacentHTML("beforeend", album);
-
-      const lastInsertedElement = albumsList!.lastElementChild as HTMLElement;
-
-      observer.observe(lastInsertedElement);
-    });
-
-  }
-
-
+  return observer;
 }

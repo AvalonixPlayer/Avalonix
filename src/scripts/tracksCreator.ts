@@ -30,12 +30,31 @@ export async function fillTracksLibrary() {
 async function spawn(sortBy: string) {
   let tracksSets = await invoke<Record<string, string[]>>("get_playables_ids", {
     mediaType: "Track",
-    sortBy: {SortTracks: sortBy}
+    sortBy: { SortTracks: sortBy },
+    nameFilter: ""
   }).catch(() => console.error("Error while getting tracks in library ids"));
 
   let tracksList = document.getElementById("tracks-list");
   tracksList!.innerHTML = "";
 
+  const observer = await observeTracks();
+
+  const allIds = tracksSets ? Object.values(tracksSets).flat() : [];
+
+  allIds?.forEach(id => {
+    let trackButton = trackButtonTemplate(id);
+
+    tracksList!.insertAdjacentHTML("beforeend", trackButton);
+
+    const lastInsertedElement = tracksList!.lastElementChild as HTMLElement;
+
+    if (lastInsertedElement) {
+      observer.observe(lastInsertedElement)
+    }
+  });
+}
+
+export async function observeTracks() {
   const observer = new IntersectionObserver(
     (enteries, observer) => {
       enteries.forEach(async (entry) => {
@@ -90,21 +109,7 @@ async function spawn(sortBy: string) {
     {
       threshold: 0.1,
     },
-
   );
 
-
-  const allIds = tracksSets ? Object.values(tracksSets).flat() : [];
-
-  allIds?.forEach(id => {
-    let trackButton = trackButtonTemplate(id);
-
-    tracksList!.insertAdjacentHTML("beforeend", trackButton);
-
-    const lastInsertedElement = tracksList!.lastElementChild as HTMLElement;
-
-    if (lastInsertedElement) {
-      observer.observe(lastInsertedElement)
-    }
-  });
+  return observer;
 }

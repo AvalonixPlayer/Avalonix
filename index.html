@@ -36,7 +36,11 @@
         </div>
         <div class="panel" id="right-panel">
             <div class="tab" id="media-search-tab">
-                <h1>search</h1>
+                <input type="text" id="media-search-field" placeholder="Request" autocomplete="off">
+                <div class="playable-list search-list" id="search-result-tracks"></div>
+                <div class="playable-list search-list" id="search-result-albums"></div>
+                <div class="playable-list search-list" id="search-result-performers"></div>
+                <div class="playable-list search-list" id="search-result-playlists"></div>
             </div>
             <div class="tab" id="tracks-list-tab">
                 <select class="sort-select" id="tracks-sort-select">
@@ -63,7 +67,7 @@
             </div>
             <div class="tab" id="playlists-list-tab">
                 <div id="playlists-create-line">
-                    <input type="text" id="new-playlist-name" placeholder="New playlist name">
+                    <input type="text" id="new-playlist-name" placeholder="New playlist name" autocomplete="off">
                     <button class="button" id="create-new-playlist">
                         <img src="src/assets/add_smth.png">
                     </button>

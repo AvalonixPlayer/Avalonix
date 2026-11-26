@@ -151,7 +151,8 @@ export class ContextMenu {
   async spawnForSellectPlaylist(uuid: String, mediaType: MediaType) {
     let playlistsSet = await invoke<Record<string, string[]>>("get_playables_ids", {
       mediaType: "Playlist",
-      sortBy: {SortPerformers: "ByName"}
+      sortBy: { SortPerformers: "ByName" },
+      nameFilter: ""
     }).catch(() => console.error("Error while getting playlists in library ids"));
     const allIds = playlistsSet ? Object.values(playlistsSet).flat() : [];
 

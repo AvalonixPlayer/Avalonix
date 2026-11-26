@@ -1,190 +1,168 @@
 import { invoke } from "@tauri-apps/api/core";
-import { PlayableResult } from "../bindings/PlayableResult";
-import { Track } from "../bindings/Track";
-import { addMediaToQueue } from "./playQueue";
-import { contextMenuForAlbumInLib, contextMenuForPerformerInLib, contextMenuForTrackInLib } from "./contextMenu";
-import { trackTemplate } from "./tracksCreator";
-import { albumTemplate } from "./albumsCreator";
-import { Album } from "../bindings/Album";
-import { Performer } from "../bindings/Performer";
-import { performerTemplate } from "./performerCreator";
+import { observeTracks, trackButtonTemplate } from "./tracksCreator";
+import { albumSetTemplate, albumTemplate, observeAlbums } from "./albumsCreator";
+import { observePerformers, performerButtonTemplate } from "./performerCreator";
+import { observePlaylists, playlistTemplate } from "./playlistsCreator";
 
+export async function resetSearchMedia() {
+  const searchField = document.getElementById("media-search-field") as HTMLInputElement;
+  searchField.value = "";
+  clearAll();
 
-export async function initMediaSearch() {
-  let line = document.querySelector("#media-search-line") as HTMLInputElement;
+  searchField.addEventListener("change", async() => {
+    console.log(searchField.value);
 
-  fillTracks("");
-  fillAlbums("");
-  fillPerformers("");
-  line!.addEventListener("input", async () => {
-    fillTracks(line.value);
-    fillAlbums(line.value);
-    fillPerformers(line.value);
+    clearAll();
+
+    if (searchField.value.length != 0) {
+      await fillTracks(searchField.value);
+      await fillAlbums(searchField.value);
+      await fillPerformers(searchField.value);
+      await fillPlaylists(searchField.value);
+    }
   });
 }
 
-async function fillTracks(partOfName: string) {
-  const tracksObserver = new IntersectionObserver(
-    (enteries, observer) => {
-      enteries.forEach(async (entry) => {
-        if (entry.isIntersecting) {
-          const element = entry.target as HTMLElement;
-          let uuid = element.getAttribute("data-uuid");
-          let track = (
-            await invoke<PlayableResult>("get_playable_by_id", {
-              mediaType: "Track",
-              id: uuid,
-            })
-          ).data as Track;
+function clearAll() {
+  const tracks = document.getElementById("search-result-tracks");
+  const albums = document.getElementById("search-result-albums");
+  const performers = document.getElementById("search-result-performers");
+  const playlists = document.getElementById("search-result-playlists");
 
-          let titleButton = element.querySelector(".track-title-button")!;
-          titleButton.textContent = track.title;
-          element.addEventListener("click", async () => {
-            addMediaToQueue("Track", uuid!);
-          });
+  tracks!.innerHTML = "";
+  albums!.innerHTML = "";
+  performers!.innerHTML = "";
+  playlists!.innerHTML = "";
 
-          element.addEventListener("contextmenu", async (e) => {
-            await contextMenuForTrackInLib(uuid!, e);
-          })
+  tracks!.style.display = "none";
+  albums!.style.display = "none";
+  performers!.style.display = "none";
+  playlists!.style.display = "none";
+}
 
-          element.querySelector(".track-performer-button")!.textContent =
-            track.performer;
-          element.querySelector(".track-album-title-button")!.textContent =
-            track.album;
-          observer.unobserve(element);
-        }
-      });
-    },
-    {
-      root: null,
-      threshold: 0.1,
-    },
-  );
+async function fillTracks(request: String) {
+  let tracksSets = await invoke<Record<string, string[]>>("get_playables_ids", {
+    mediaType: "Track",
+    sortBy: { SortTracks: "ByName" },
+    nameFilter: request
+  }).catch(() => console.error("Error while getting tracks in library ids"));
 
-  let tracksIds = await invoke<string[]>("get_playables_ids_by_part_of_name", { partOfName: partOfName, mediaType: "Track" })
-    .catch(() => console.error("Error while getting tracks ids"));
-
-  let tracksList = document.querySelector("#media-search-tracks-list");
-
+  let tracksList = document.getElementById("search-result-tracks");
   tracksList!.innerHTML = "";
-  tracksIds!.forEach((trackId) => {
-    let element = trackTemplate(trackId);
-    tracksList!.insertAdjacentHTML("beforeend", element);
+  const observer = await observeTracks();
+
+  const allIds = tracksSets ? Object.values(tracksSets).flat() : [];
+
+  if (allIds.length > 0) {
+    tracksList!.style.display = "flex";
+  }
+
+  allIds?.forEach(id => {
+    let trackButton = trackButtonTemplate(id);
+
+    tracksList!.insertAdjacentHTML("beforeend", trackButton);
 
     const lastInsertedElement = tracksList!.lastElementChild as HTMLElement;
 
     if (lastInsertedElement) {
-      tracksObserver.observe(lastInsertedElement);
+      observer.observe(lastInsertedElement)
     }
   });
 }
 
-async function fillAlbums(partOfName: string) {
-  const albumsObserver = new IntersectionObserver(
-    (enteries, observer) => {
-      enteries.forEach(async (entry) => {
-        if (entry.isIntersecting) {
-          const element = entry.target as HTMLElement;
-          let uuid = element.getAttribute("data-uuid");
-          let album = (
-            await invoke<PlayableResult>("get_playable_by_id", {
-              mediaType: "Album",
-              id: uuid,
-            })
-          ).data as Album;
+async function fillAlbums(request: String) {
+  let albums_ids = await invoke<Record<string, string[]>>("get_playables_ids", {
+    mediaType: "Album",
+    sortBy: { SortAlbums: "ByName" },
+    nameFilter: request
+  }).catch(() => console.error("Error while getting albums ids"));
 
-          if (album.cover_uri.length != 0) {
-            element.querySelector("img")!.src = album.cover_uri;
-            element.animate([{ opacity: 0 }, { opacity: 1 }], {
-              duration: 500,
-              fill: "forwards",
-            });
-          }
+  let list = document.getElementById("search-result-albums");
+  list!.innerHTML = "";
 
-          let titleButton = element.querySelector(".album-title")!;
-          titleButton.textContent = album.title;
-          element.addEventListener("click", async () => {
-            addMediaToQueue("Album", uuid!);
-          });
+  if (Object.keys(albums_ids!).length) {
+    list!.style.display = "flex";
+  }
 
-          element.addEventListener("contextmenu", async (e) => {
-            await contextMenuForAlbumInLib(uuid!, e);
-          })
-          observer.unobserve(element);
-        }
-      });
-    },
-    {
-      root: null,
-      threshold: 0.1,
-    },
-  );
+  for (let i = 0; i < Object.keys(albums_ids!).length; i++) {
+    let key = Object.keys(albums_ids!)[i];
+    let htmlSet = albumSetTemplate(key);
 
-  let albumsIds = await invoke<string[]>("get_playables_ids_by_part_of_name", { partOfName: partOfName, mediaType: "Album" })
-    .catch(() => console.error("Error while getting tracks ids"));
+    list!.insertAdjacentHTML("beforeend", htmlSet);
 
-  let albumsList = document.querySelector("#media-search-albums-list");
+    let albumsList = (list?.lastElementChild as HTMLElement).querySelector("div");
 
-  albumsList!.innerHTML = "";
-  albumsIds!.forEach((albumId) => {
-    let element = albumTemplate(albumId);
-    albumsList!.insertAdjacentHTML("beforeend", element);
+    let observer = await observeAlbums();
 
-    const lastInsertedElement = albumsList!.lastElementChild as HTMLElement;
+    albums_ids![key]!.forEach((id) => {
+      let album = albumTemplate(id);
+      albumsList!.insertAdjacentHTML("beforeend", album);
+
+      const lastInsertedElement = albumsList!.lastElementChild as HTMLElement;
+
+      observer.observe(lastInsertedElement);
+    });
+  }
+}
+
+async function fillPerformers(request: String) {
+  let performersSets = await invoke<Record<string, string[]>>("get_playables_ids", {
+    mediaType: "Performer",
+    sortBy: { SortPerformers: "ByName" },
+    nameFilter: request
+  }).catch(() => console.error("Error while getting performers in library ids"));
+
+  let performers = document.getElementById("search-result-performers");
+  performers!.innerHTML = "";
+
+  const allIds = performersSets ? Object.values(performersSets).flat() : [];
+
+  if (allIds.length > 0) {
+    performers!.style.display = "flex";
+  }
+
+  let observer = await observePerformers();
+
+  allIds?.forEach(id => {
+    let trackButton = performerButtonTemplate(id);
+
+    performers!.insertAdjacentHTML("beforeend", trackButton);
+
+    const lastInsertedElement = performers!.lastElementChild as HTMLElement;
 
     if (lastInsertedElement) {
-      albumsObserver.observe(lastInsertedElement);
+      observer.observe(lastInsertedElement)
     }
   });
 }
 
-async function fillPerformers(partOfName: string) {
-  const performersObserver = new IntersectionObserver(
-    (enteries, observer) => {
-      enteries.forEach(async (entry) => {
-        if (entry.isIntersecting) {
-          const element = entry.target as HTMLElement;
-          let uuid = element.getAttribute("data-uuid");
-          let performer = (
-            await invoke<PlayableResult>("get_playable_by_id", {
-              mediaType: "Performer",
-              id: uuid,
-            })
-          ).data as Performer;
+async function fillPlaylists(request: String) {
+  let playlistsSet = await invoke<Record<string, string[]>>("get_playables_ids", {
+    mediaType: "Playlist",
+    sortBy: { SortPerformers: "ByName" },
+    nameFilter: request
+  }).catch(() => console.error("Error while getting playlists in library ids"));
 
-          let titleButton = element.querySelector(".performer-title-button")!;
-          titleButton.textContent = performer.title;
-          element.addEventListener("click", async () => {
-            addMediaToQueue("Track", uuid!);
-          });
+  let playlists = document.getElementById("search-result-playlists");
+  playlists!.innerHTML = "";
 
-          element.addEventListener("contextmenu", async (e) => {
-            await contextMenuForPerformerInLib(uuid!, e);
-          })
-          observer.unobserve(element);
-        }
-      });
-    },
-    {
-      root: null,
-      threshold: 0.1,
-    },
-  );
+  const allIds = playlistsSet ? Object.values(playlistsSet).flat() : [];
 
-  let performersIds = await invoke<string[]>("get_playables_ids_by_part_of_name", { partOfName: partOfName, mediaType: "Performer" })
-    .catch(() => console.error("Error while getting tracks ids"));
+  if (allIds.length > 0) {
+    playlists!.style.display = "flex";
+  }
 
-  let performersList = document.querySelector("#media-search-performers-list");
+  const observer = await observePlaylists();
 
-  performersList!.innerHTML = "";
-  performersIds!.forEach((performerId) => {
-    let element = performerTemplate(performerId);
-    performersList!.insertAdjacentHTML("beforeend", element);
+  allIds?.forEach(id => {
+    let playlistButton = playlistTemplate(id);
 
-    const lastInsertedElement = performersList!.lastElementChild as HTMLElement;
+    playlists!.insertAdjacentHTML("beforeend", playlistButton);
+
+    const lastInsertedElement = playlists!.lastElementChild as HTMLElement;
 
     if (lastInsertedElement) {
-      performersObserver.observe(lastInsertedElement);
+      observer.observe(lastInsertedElement)
     }
   });
 }

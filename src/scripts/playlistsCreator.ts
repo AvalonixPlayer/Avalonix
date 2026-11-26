@@ -5,7 +5,7 @@ import { PlayableResult } from "../bindings/PlayableResult";
 import { ContextMenu } from "./contextMenu";
 
 
-let playlistTemplate = (playlist_uuid: string): string =>
+export const playlistTemplate = (playlist_uuid: string): string =>
   `<div class="button playable playlist-button" data-uuid="${playlist_uuid}">
   <div>
     <h4 class="playlist-title"></h4>
@@ -31,12 +31,31 @@ export async function fillPlaylistsLibrary() {
 async function spawn(sortBy: string) {
   let playlistsSet = await invoke<Record<string, string[]>>("get_playables_ids", {
     mediaType: "Playlist",
-    sortBy: {SortPerformers: sortBy}
+    sortBy: { SortPerformers: sortBy },
+    nameFilter: ""
   }).catch(() => console.error("Error while getting playlists in library ids"));
 
   let playlists = document.getElementById("playlists-list");
   playlists!.innerHTML = "";
 
+  const allIds = playlistsSet ? Object.values(playlistsSet).flat() : [];
+
+  const observer = await observePlaylists();
+
+  allIds?.forEach(id => {
+    let playlistButton = playlistTemplate(id);
+
+    playlists!.insertAdjacentHTML("beforeend", playlistButton);
+
+    const lastInsertedElement = playlists!.lastElementChild as HTMLElement;
+
+    if (lastInsertedElement) {
+      observer.observe(lastInsertedElement)
+    }
+  });
+}
+
+export async function observePlaylists() {
   const observer = new IntersectionObserver(
     (enteries, observer) => {
       enteries.forEach(async (entry) => {
@@ -72,21 +91,7 @@ async function spawn(sortBy: string) {
     {
       threshold: 0.1,
     },
-
   );
 
-
-  const allIds = playlistsSet ? Object.values(playlistsSet).flat() : [];
-
-  allIds?.forEach(id => {
-    let playlistButton = playlistTemplate(id);
-
-    playlists!.insertAdjacentHTML("beforeend", playlistButton);
-
-    const lastInsertedElement = playlists!.lastElementChild as HTMLElement;
-
-    if (lastInsertedElement) {
-      observer.observe(lastInsertedElement)
-    }
-  });
+  return observer;
 }
