@@ -2,6 +2,7 @@ import { fillAlbumsLibrary } from "./scripts/albumsCreator";
 import { updateLibrary } from "./scripts/library";
 import { initPlayqueueControll } from "./scripts/playQueue";
 import { resize } from "./scripts/resizeControll";
+import { initSettingsTab } from "./scripts/settings";
 import { initSliders } from "./scripts/slider";
 import { initTabs } from "./scripts/tabsBinding";
 import { fillTracksLibrary } from "./scripts/tracksCreator";
@@ -17,4 +18,5 @@ async function init() {
   await initSliders();
 
   await initPlayqueueControll();
+  await initSettingsTab();
 }

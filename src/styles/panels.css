@@ -36,6 +36,11 @@
     overflow: hidden;
 }
 
+#full-window {
+    width: 100vw;
+    height: 100vh;
+}
+
 #bottom-panel {
     border-top: solid 1px;
     border-bottom-left-radius: 0;

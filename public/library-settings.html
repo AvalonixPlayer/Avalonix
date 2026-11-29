@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <link rel="stylesheet" href="./src/styles/styles.css" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <script type="module" src="..\src\scripts\secondaryWindows\librarySettings.ts" defer></script>
+    </head>
+
+    <div class="panel" id="full-window">
+        <div class="tab">
+            <button class="button" id="update-library"><h2>Update library</h2></button>
+            <button class="button" id="sellect-folder"><h2>Sellect folder</h2></button>
+            <div style="display: flex; width: 100vw;">
+                <select id="library-paths" style="width: 100vw; margin-right: 20px;">
+                </select>
+                <button class="button" id="remove-folder-from-lib" style="margin-right: 20px;"><h2>Remove</h2></button>
+            </div>
+
+        </div>
+    </div>
+    <div class="panel" id="bottom-panel">
+         <button class="button" id="save-settings-button"><h2>Save</h2></button>
+    </div>
+</html>

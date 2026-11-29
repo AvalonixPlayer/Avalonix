@@ -454,6 +454,7 @@ impl DB {
 
         for folder in &settings.library_paths {
             let folder = glob::Pattern::escape(folder);
+            debug(folder.clone());
             for ext in EXTS_TO_LIB {
                 for entry in
                     glob(&format!("{}/**/*{}", folder, ext).to_string()).expect("can`t to read")

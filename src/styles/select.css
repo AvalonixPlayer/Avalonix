@@ -23,10 +23,12 @@ border: 2px solid;
   border-radius: 20px;
 }
 
+
 option {
   display: flex;
   justify-content: flex-start;
   gap: 20px;
+
 
   border: 1px solid;
   border-radius: 20px;

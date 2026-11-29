@@ -1,0 +1,54 @@
+import { invoke } from "@tauri-apps/api/core";
+import { pickDir } from "../filePicker";
+
+window.addEventListener("DOMContentLoaded", async () => {
+  await init();
+});
+
+
+
+async function init() {
+  await fillPaths();
+}
+
+async function fillPaths() {
+  const list = document.getElementById("library-paths") as HTMLSelectElement;
+  const sellectFolder = document.getElementById("sellect-folder");
+
+  const updateLibrary = document.getElementById("update-library");
+  updateLibrary!.addEventListener("click", async () => {
+    await invoke("update_library");
+  });
+
+  await fillList();
+
+  sellectFolder?.addEventListener("click", async () => {
+    const dir = await pickDir();
+    if (dir != null) {
+      await invoke("add_path_to_lib", { path: dir });
+      await fillList();
+    };
+  });
+
+  const removeButton = document.getElementById("remove-folder-from-lib") as HTMLElement;
+
+  removeButton.addEventListener("click", async () => {
+    console.log(list.value);
+    await invoke("remove_path_from_lib", { path: list.value });
+    await fillList();
+  })
+
+  async function fillList() {
+    const paths = await invoke<string[]>("get_library_paths");
+    list.innerHTML = "";
+    paths.forEach((path) => {
+      const option = document.createElement('option') as HTMLOptionElement;
+      option.value = path;
+      const text = document.createElement('h4') as HTMLElement;
+      text.textContent = path;
+
+      option.appendChild(text);
+      list.append(option);
+    });
+  }
+}
