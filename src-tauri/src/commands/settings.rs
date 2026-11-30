@@ -5,6 +5,7 @@ use std::{
 
 use avalonix_api::disk::user::{settings::UserSettings, theme::Theme};
 use base64::{engine::general_purpose, Engine};
+use tauri::{AppHandle, Emitter};
 
 #[tauri::command]
 pub async fn get_library_paths(
@@ -68,9 +69,11 @@ pub async fn save_settings(
 
 #[tauri::command]
 pub async fn set_theme(
+    app: AppHandle,
     theme: Theme,
     settings: tauri::State<'_, Arc<Mutex<UserSettings>>>,
 ) -> Result<(), String> {
+    app.emit("theme-updated", {}).unwrap();
     settings.lock().unwrap().active_theme = theme;
     Ok(())
 }

@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { Theme } from "../../bindings/Theme";
 import { initSliders, updateSlider } from "../slider";
+import { loadTheme, themeProcess } from "../settings";
 
 
 window.addEventListener("DOMContentLoaded", async () => {
@@ -9,12 +10,12 @@ window.addEventListener("DOMContentLoaded", async () => {
 
 async function init() {
   await fillCusomization();
+  await themeProcess();
 }
 
 async function fillCusomization() {
   await initSliders();
-
-  await loadCustomization();
+  await loadTheme();
 
   const mainColor = document.getElementById("main-color") as HTMLInputElement;
   const accentColor = document.getElementById("accent-color") as HTMLInputElement;
@@ -42,13 +43,5 @@ async function fillCusomization() {
   save!.addEventListener("click", async ()=> {
     await invoke("set_theme", { theme: theme });
     localStorage.setItem('updateTheme', "");
-    await loadCustomization();
   })
-}
-
-export async function loadCustomization() {
-  const theme = await invoke<Theme>("get_theme");
-  document.documentElement.style.setProperty("--first-color", theme.main_color);
-  document.documentElement.style.setProperty("--accent-color", theme.accent_color);
-  document.documentElement.style.setProperty("--font-mult", theme.font_size.toString());
 }

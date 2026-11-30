@@ -4,7 +4,7 @@ use std::{
     format, vec,
 };
 
-use anyhow::Result;
+use anyhow::{Result, anyhow};
 use rkyv::{Archive, Deserialize, Serialize, rancor::Error};
 use ts_rs::TS;
 use uuid::Uuid;
@@ -25,7 +25,6 @@ pub struct Album {
     pub tracks_ids: Vec<String>,
     pub title: String,
     pub performer: String,
-    pub cover_uri: String,
 }
 
 impl Album {
@@ -104,7 +103,6 @@ impl Album {
     fn update_album(&mut self, first_track: &Track) {
         self.title = first_track.album.clone();
         self.performer = first_track.performer.clone();
-        self.cover_uri = first_track.get_cover_as_uri();
     }
 
     pub fn create_new_album(first_track: &Track, tracks_ids: Vec<String>) -> Self {
@@ -113,7 +111,6 @@ impl Album {
             tracks_ids,
             title: first_track.album.clone(),
             performer: first_track.performer.clone(),
-            cover_uri: first_track.get_cover_as_uri(),
         }
     }
 

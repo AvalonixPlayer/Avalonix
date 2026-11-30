@@ -11,9 +11,7 @@ use lofty::{
     file::{AudioFile, TaggedFileExt},
     picture::Picture,
     probe::Probe,
-    tag::{
-        Accessor, TagExt,
-    },
+    tag::{Accessor, TagExt},
 };
 use rcue::{cue::Cue, parser::parse_from_file};
 use rkyv::{Archive, Deserialize, Serialize, rancor::Error};

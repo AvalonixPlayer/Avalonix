@@ -77,7 +77,9 @@ export async function observeAlbums() {
             })
           ).data as Album;
 
-          let albumCover: string = album.cover_uri;
+          let firstTrackUuid = album.tracks_ids[0];
+
+          let albumCover: string = await invoke("get_track_cover", {id: firstTrackUuid});
 
           let albumCoverElement = element.querySelector("img") as HTMLImageElement;
 
