@@ -5,8 +5,6 @@ window.addEventListener("DOMContentLoaded", async () => {
   await init();
 });
 
-
-
 async function init() {
   await fillPaths();
 }
@@ -14,11 +12,8 @@ async function init() {
 async function fillPaths() {
   const list = document.getElementById("library-paths") as HTMLSelectElement;
   const sellectFolder = document.getElementById("sellect-folder");
-
   const updateLibrary = document.getElementById("update-library");
-  updateLibrary!.addEventListener("click", async () => {
-    await invoke("update_library");
-  });
+  const removeButton = document.getElementById("remove-folder-from-lib") as HTMLElement;
 
   await fillList();
 
@@ -30,7 +25,9 @@ async function fillPaths() {
     };
   });
 
-  const removeButton = document.getElementById("remove-folder-from-lib") as HTMLElement;
+  updateLibrary!.addEventListener("click", async () => {
+    await invoke("update_library");
+  });
 
   removeButton.addEventListener("click", async () => {
     console.log(list.value);

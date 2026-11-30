@@ -10,7 +10,6 @@ use crate::disk::{disk_paths::settings_path, user::theme::Theme};
 #[ts(export)]
 pub struct UserSettings {
     pub library_paths: Vec<String>,
-    pub themes: Vec<Theme>,
     pub active_theme: Theme,
     pub path_removed: bool,
 }
@@ -24,7 +23,6 @@ impl UserSettings {
 
         let settings = Self {
             library_paths: vec![],
-            themes: vec![theme.clone()],
             active_theme: theme,
             path_removed: false,
         };

@@ -9,6 +9,6 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--third-color);
+  background: var(--accent-color);
   border-radius: 4px;
 }

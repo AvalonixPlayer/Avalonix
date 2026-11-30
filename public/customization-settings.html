@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <link rel="stylesheet" href="./src/styles/styles.css" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <script type="module" src="..\src\scripts\secondaryWindows\customizationSettings.ts" defer></script>
+    </head>
+
+    <div class="panel" id="full-window">
+        <div class="tab">
+            <div style="display: flex; align-items: center; padding-left: 40px; padding-top: 40px;">
+                <input type="color" id="main-color">
+                <h3>Main color</h3>
+            </div>
+            <div style="display: flex; align-items: center; padding-left: 40px; padding-top: 40px;">
+                <input type="color" id="accent-color">
+                <h3>Accent color</h3>
+            </div>
+
+            <div style="display: flex; align-items: center; padding-left: 40px; padding-top: 40px;">
+                <input type="range" min="10" max="200" step="1" id="font-size">
+                <h3>Font size</h3>
+            </div>
+        </div>
+    </div>
+    <div class="panel" id="bottom-panel" style="height: 50px;">
+         <button class="button" id="save-settings-button"><h2>Save</h2></button>
+    </div>
+</html>

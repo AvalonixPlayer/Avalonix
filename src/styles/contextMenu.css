@@ -33,5 +33,5 @@
 }
 
 .context-menu-field:hover {
-    background: var(--third-color);
+    background: var(--accent-color);
 }

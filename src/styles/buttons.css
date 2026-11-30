@@ -27,7 +27,7 @@
 }
 
 .button:hover {
-    background: var(--third-color);
+    background: var(--accent-color);
     border-radius: var(--border-radius);
 }
 

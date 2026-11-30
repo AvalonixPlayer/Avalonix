@@ -18,31 +18,31 @@ h1, h2,h3,h4,h5 ,::placeholder, input[type="text"]{
 }
 
 h1 {
-    font-size: 50px;
+    font-size: calc(50px * var(--font-mult));
 }
 
 h2 {
-    font-size: 42px;
+    font-size: calc(42px * var(--font-mult));
 }
 
 h3 {
-    font-size: 35px;
+    font-size: calc(35px * var(--font-mult));
 }
 
 h4 {
-    font-size: 24px;
+    font-size: calc(24px * var(--font-mult));
 }
 
 h5 {
-    font-size: 16px;
+    font-size: calc(16px * var(--font-mult));
 }
 
 ::placeholder {
     opacity: 0.6;
-    font-size: 24px;
+    font-size: calc(24px * var(--font-mult));
 }
 
 input[type="text"] {
     padding: 10px;
-    font-size: 24px;
+    font-size: calc(24px * var(--font-mult));
 }

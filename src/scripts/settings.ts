@@ -12,4 +12,8 @@ export async function initSettingsTab() {
   librarySettingsButton!.addEventListener("click", async () => {
     await createWindow("library-settings");
   });
+
+  customizationSettingsButton!.addEventListener("click", async () => {
+    await createWindow("customization-settings");
+  });
 }

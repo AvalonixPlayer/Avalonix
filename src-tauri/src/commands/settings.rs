@@ -50,7 +50,7 @@ pub async fn add_path_to_lib(
 pub async fn get_theme(
     settings: tauri::State<'_, Arc<Mutex<UserSettings>>>,
 ) -> Result<Theme, String> {
-    let theme = settings.lock().unwrap().themes[0].clone();
+    let theme = settings.lock().unwrap().active_theme.clone();
     Ok(theme)
 }
 
@@ -71,23 +71,6 @@ pub async fn set_theme(
     theme: Theme,
     settings: tauri::State<'_, Arc<Mutex<UserSettings>>>,
 ) -> Result<(), String> {
-    settings.lock().unwrap().themes[0] = theme;
+    settings.lock().unwrap().active_theme = theme;
     Ok(())
-}
-
-#[tauri::command]
-pub async fn get_bg_gif_uri(
-    settings: tauri::State<'_, Arc<Mutex<UserSettings>>>,
-) -> Result<String, String> {
-    if let Some(path) = settings.lock().unwrap().themes[0]
-        .path_to_background_image
-        .clone()
-    {
-        let image_bytes = fs::read(path).map_err(|err| err.to_string())?;
-        let base64_encoded = general_purpose::STANDARD.encode(&image_bytes);
-
-        let data_uri = format!("data:image/gif;base64,{}", base64_encoded);
-        return Ok(data_uri);
-    }
-    Err("No path to gif".to_string())
 }

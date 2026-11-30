@@ -6,9 +6,9 @@ select,
 select {
 border: 2px solid;
 
-  background: var(--third-color);
+  background: var(--accent-color);
   padding: 10px;
-  transition: 0.4s;
+  transition: color 0.4s;
 
   color: whitesmoke;
   font-size: 20px;
@@ -39,7 +39,7 @@ option {
 
 option:hover,
 option:focus {
-  background: var(--third-color);
+  background: var(--accent-color);
 }
 
 option:first-of-type {
@@ -69,6 +69,7 @@ option::checkmark {
     padding: 10px;
     margin: 5px;
     width: calc(100vw - var(--left-panel-width) - 10px);
+    box-sizing: border-box;
 }
 
 #playlists-create-line {

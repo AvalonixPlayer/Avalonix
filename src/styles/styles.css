@@ -12,13 +12,15 @@
 @import "contextMenu.css";
 
 :root {
-    --background-src: #1c1c1c;
     --first-color: #1c1c1c;
-    --second-color: #212121;
-    --third-color: #2E8B57;
+    --background-src: var(--first-color);
+    --second-color: color-mix(in srgb, var(--first-color) 80%, black);
+    --accent-color: #2E8B57;
 
     --playback-panel-height: 120px;
     --left-panel-width: 75px;
+
+    --font-mult: 1;
 }
 
 body {
