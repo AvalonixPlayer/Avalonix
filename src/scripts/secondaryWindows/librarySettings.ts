@@ -1,11 +1,14 @@
 import { invoke } from "@tauri-apps/api/core";
 import { pickDir } from "../filePicker";
+import { loadTheme, themeProcess } from "../settings";
 
 window.addEventListener("DOMContentLoaded", async () => {
   await init();
 });
 
 async function init() {
+  await themeProcess();
+  await loadTheme();
   await fillPaths();
 }
 

@@ -99,7 +99,7 @@
     --border-radius: 10px;
     height: 70px;
     display: grid;
-    grid-template-columns: 300px 30px 1fr;
+    grid-template-columns: 300px 100px 1fr;
     gap: 25px;
 
     margin-left: 5px;
