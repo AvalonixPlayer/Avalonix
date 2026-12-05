@@ -5,14 +5,18 @@ use std::{
     time::Duration,
 };
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, anyhow};
 use better_sms::mutex::MutexWork;
+use cpal::traits::HostTrait;
 use rodio::{Decoder, DeviceSinkBuilder, MixerDeviceSink, Player};
 
-use crate::{events::Event, media::track::Track};
+use crate::{
+    events::Event,
+    media::{play_queue, track::Track},
+};
 
 pub struct MediaPlayer {
-    _stream_handle: MixerDeviceSink,
+    handle: MixerDeviceSink,
     player: Player,
     pub cur_track: Option<Track>,
     events_sender: Arc<Mutex<Sender<Event>>>,
@@ -20,11 +24,11 @@ pub struct MediaPlayer {
 
 impl MediaPlayer {
     pub fn new(events_sender: &Arc<Mutex<Sender<Event>>>) -> Result<Self> {
-        let _stream_handle = DeviceSinkBuilder::open_default_sink()?;
-        let player = rodio::Player::connect_new(_stream_handle.mixer());
+        let handle = rodio::DeviceSinkBuilder::open_default_sink()?;
+        let player = rodio::Player::connect_new(handle.mixer());
 
         Ok(Self {
-            _stream_handle,
+            handle,
             player,
             cur_track: None,
             events_sender: events_sender.clone(),

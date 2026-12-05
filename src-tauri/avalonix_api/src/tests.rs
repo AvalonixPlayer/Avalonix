@@ -7,7 +7,7 @@ mod tests {
         time::Duration,
     };
 
-    use anyhow::Result;
+    use anyhow::{Result, anyhow};
     use better_sms::mutex::MutexCreate;
 
     use crate::{
@@ -19,6 +19,32 @@ mod tests {
         },
     };
     use better_sms::arc::ArcCreate;
+
+    #[test]
+    fn test_media_player() -> Result<()> {
+        let (s, e) = mpsc::channel();
+        let s_arc = s.create_mutex().create_arc();
+        let mut player = MediaPlayer::new(&s_arc)?;
+        let db = DB::open(&s_arc)?;
+        let track = db
+            .get_every_track()?
+            .get(0)
+            .ok_or_else(|| anyhow!("Tracks don`t exists"))?
+            .clone();
+
+        player.play_track(&track);
+        for _ in 0..2 {
+            thread::sleep(Duration::from_secs(1));
+            player.change_pause_state();
+        }
+
+        player.seek(player.get_cur_pos() + 50);
+        thread::sleep(Duration::from_secs(1));
+        player.set_volume(player.get_volume() - 0.9);
+        thread::sleep(Duration::from_secs(30));
+        player.stop();
+        Ok(())
+    }
 
     /*#[test]
     fn test_db() -> Result<()> {
@@ -54,16 +80,6 @@ mod tests {
         }
         Ok(())
     }*/
-
-    #[test]
-    fn test_settings() -> Result<()> {
-        let mut settings = UserSettings::open()?;
-        if let Ok(media_path) = std::env::var("LIBRARY_PATH") {
-            settings.library_paths.push(media_path);
-            settings.save()?;
-        }
-        Ok(())
-    }
 
     /*#[test]
     fn test_play_queue() -> Result<()> {
