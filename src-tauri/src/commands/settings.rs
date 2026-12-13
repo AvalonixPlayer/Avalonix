@@ -5,6 +5,7 @@ use std::{
 
 use avalonix_api::disk::user::{settings::UserSettings, theme::Theme};
 use base64::{engine::general_purpose, Engine};
+use better_sms::mutex::MutexWork;
 use tauri::{AppHandle, Emitter};
 
 #[tauri::command]
@@ -75,5 +76,6 @@ pub async fn set_theme(
 ) -> Result<(), String> {
     app.emit("theme-updated", {}).unwrap();
     settings.lock().unwrap().active_theme = theme;
+    settings.lock_unw().save().map_err(|err| err.to_string())?;
     Ok(())
 }

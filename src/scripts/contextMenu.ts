@@ -3,6 +3,8 @@ import { addMediaToQueue, removeTrack, setMediaToQueue, startTrack } from "./pla
 import { PlayableResult } from "../bindings/PlayableResult";
 import { Playlist } from "../bindings/Playlist";
 import { MediaType } from "../bindings/MediaType";
+import { createWindow } from "./windowCreator";
+import { editMediaOpen } from "./editMedia";
 
 export class ContextMenu {
   private x: number = 0;
@@ -89,6 +91,10 @@ export class ContextMenu {
     this.addField("Add to playlist", async () => {
       this.removeFields();
       await this.spawnForSellectPlaylist(uuid, "Track");
+    });
+    this.addField("Edit", async () => {
+      this.removeFields();
+      await editMediaOpen(uuid, "Track");
     });
   }
 

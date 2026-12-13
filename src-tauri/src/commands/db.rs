@@ -1,12 +1,14 @@
 use std::{
     collections::{BTreeMap, HashMap},
+    fs,
+    path::PathBuf,
     sync::{Arc, Mutex, RwLock},
 };
 
 use avalonix_api::{
     audio::media_player::MediaPlayer,
     disk::{db::DB, sort_by::SortBy, user::settings::UserSettings},
-    logger::fatal,
+    logger::{error, fatal},
     media::{
         self,
         cover_get::CoverGet,
@@ -155,6 +157,8 @@ pub async fn edit_track(
         }
     }
 
+    error(format!("{:?}", path_to_cover));
+
     let track = db
         .read()
         .unwrap()
@@ -185,6 +189,7 @@ pub async fn edit_album(
         .map_err(|err| err.to_string())?;
     Ok(())
 }
+
 #[tauri::command]
 pub async fn edit_performer(
     db: tauri::State<'_, Arc<RwLock<DB>>>,
@@ -198,4 +203,10 @@ pub async fn edit_performer(
         .edit_performer(uuid, title)
         .map_err(|err| err.to_string())?;
     Ok(())
+}
+
+#[tauri::command]
+pub async fn convert_cover(cover_path: String) -> Result<String, String> {
+    let path = PathBuf::from(cover_path);
+    Ok(path.get_cover_as_uri())
 }

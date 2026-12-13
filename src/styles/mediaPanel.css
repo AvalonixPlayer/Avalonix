@@ -1,0 +1,29 @@
+.media-panel {
+    display: grid;
+    position: fixed;
+    grid-template-rows: calc(100vh - 150px) 150px;
+    width: 100vw;
+    height: 100vh;
+    background-color: var(--background-src);
+    flex-direction: column;
+    overflow-x: none;
+}
+
+.media-panel > #media-panel-main {
+    gap: 10px;
+    padding: 50px;
+    display: flex;
+    overflow-y: auto;
+    flex-direction: column;
+    overflow-x: none;
+}
+
+.media-panel > #media-panel-bottom {
+    overflow-x: none;
+    padding: 50px;
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 20px;
+    justify-content: center;
+    height: 50px;
+}

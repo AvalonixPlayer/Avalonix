@@ -12,13 +12,12 @@ window.addEventListener("DOMContentLoaded", async () => {
 });
 
 async function init() {
-  await updateLibrary();
   await initTabs();
   await resize();
   await initSliders();
-
   await initPlayqueueControll();
   await initSettingsTab();
   await themeProcess();
   await loadTheme();
+  await updateLibrary();
 }

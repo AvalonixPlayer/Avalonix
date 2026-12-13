@@ -21,7 +21,7 @@ use uuid::Uuid;
 
 use crate::{
     disk::db::DB,
-    logger::{debug, error, info},
+    logger::{debug, error, fatal, info},
     media::{
         cover_get::CoverGet,
         media_array::MediaArrayType::{self},
@@ -255,6 +255,7 @@ impl Track {
         if self.path != self.source_path {
             bail!("Track from cue")
         }
+
         let options = ParseOptions::new().parsing_mode(lofty::config::ParsingMode::Relaxed);
         let mut tagged_file = Probe::open(&self.path)?
             .options(options)
