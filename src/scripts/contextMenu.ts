@@ -3,7 +3,6 @@ import { addMediaToQueue, removeTrack, setMediaToQueue, startTrack } from "./pla
 import { PlayableResult } from "../bindings/PlayableResult";
 import { Playlist } from "../bindings/Playlist";
 import { MediaType } from "../bindings/MediaType";
-import { createWindow } from "./windowCreator";
 import { editMediaOpen } from "./editMedia";
 
 export class ContextMenu {

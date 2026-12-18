@@ -474,12 +474,15 @@ impl DB {
             }
         }
 
-        _ = files_paths.par_iter().flat_map_iter(|path| {
-            Track::get_tracks_by_path(path, tracks, self)
-                .ok()
-                .into_iter()
-                .flatten()
-        });
+        let _: Vec<Track> = files_paths
+            .par_iter()
+            .flat_map_iter(|path| {
+                Track::get_tracks_by_path(path, tracks, self)
+                    .ok()
+                    .into_iter()
+                    .flatten()
+            })
+            .collect();
 
         for track in self.get_every_track()? {
             if !fs::exists(&track.source_path)? {

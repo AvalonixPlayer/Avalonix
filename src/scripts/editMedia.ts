@@ -6,9 +6,9 @@ import { pickFile } from "./filePicker";
 import { Album } from "../bindings/Album";
 import { Performer } from "../bindings/Performer";
 import { Playlist } from "../bindings/Playlist";
-import { observeTracks, trackButtonTemplate } from "./tracksCreator";
 import { startTrack } from "./playQueue";
 import { ContextMenu } from "./contextMenu";
+import { trackButtonTemplate } from "./tracksCreator";
 
 const mediaPanel = (): string => `
   <div class="media-panel">
