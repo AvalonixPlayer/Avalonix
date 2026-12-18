@@ -8,6 +8,7 @@ use std::{
 use anyhow::{Result, anyhow};
 use better_sms::mutex::MutexWork;
 use glob::glob;
+use rayon::iter::{IntoParallelRefIterator, ParallelIterator};
 use rkyv::rancor::Error;
 
 use crate::{
@@ -452,6 +453,8 @@ impl DB {
     pub fn update(&self, settings: &mut UserSettings) -> Result<()> {
         let tracks = &self.get_every_track()?[0..];
 
+        let mut files_paths = vec![];
+
         for folder in &settings.library_paths {
             let folder = glob::Pattern::escape(folder);
             debug(folder.clone());
@@ -461,10 +464,7 @@ impl DB {
                 {
                     match entry {
                         Ok(path) => {
-                            if let Ok(_) =
-                                Track::get_tracks_by_path(path.to_str().unwrap(), tracks, self)
-                            {
-                            }
+                            files_paths.push(path.to_str().unwrap().to_string());
                         }
                         Err(err) => {
                             error(err.to_string());
@@ -473,6 +473,13 @@ impl DB {
                 }
             }
         }
+
+        _ = files_paths.par_iter().flat_map_iter(|path| {
+            Track::get_tracks_by_path(path, tracks, self)
+                .ok()
+                .into_iter()
+                .flatten()
+        });
 
         for track in self.get_every_track()? {
             if !fs::exists(&track.source_path)? {
