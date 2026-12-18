@@ -157,8 +157,6 @@ pub async fn edit_track(
         }
     }
 
-    error(format!("{:?}", path_to_cover));
-
     let track = db
         .read()
         .unwrap()
@@ -209,4 +207,16 @@ pub async fn edit_performer(
 pub async fn convert_cover(cover_path: String) -> Result<String, String> {
     let path = PathBuf::from(cover_path);
     Ok(path.get_cover_as_uri())
+}
+
+#[tauri::command]
+pub async fn remove_track_from_playlist(
+    db: tauri::State<'_, Arc<RwLock<DB>>>,
+    track_uuid: String,
+    playlist_uuid: String,
+) -> Result<(), String> {
+    db.read()
+        .unwrap()
+        .remove_track_from_playlist(track_uuid, playlist_uuid)
+        .map_err(|err| err.to_string())
 }

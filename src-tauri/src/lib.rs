@@ -69,7 +69,8 @@ pub fn run() -> Result<()> {
             commands::switch_shuffle,
             commands::get_shuffle_state,
             commands::swap_tracks,
-            commands::convert_cover
+            commands::convert_cover,
+            commands::remove_track_from_playlist
         ])
         .manage(api.db)
         .manage(api.media_player)

@@ -96,7 +96,7 @@ export async function observeAlbums() {
             { opacity: 0, transform: 'translateX(-20px)'},
             { opacity: 1, transform: 'translateX(0)'}
           ], {
-            duration: 1400,
+            duration: 2400,
             easing: 'ease',
             fill: 'forwards'
           });

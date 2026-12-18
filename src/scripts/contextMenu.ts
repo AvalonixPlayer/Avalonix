@@ -111,6 +111,10 @@ export class ContextMenu {
       this.removeFields();
       await this.spawnForSellectPlaylist(uuid, "Album");
     });
+    this.addField("Edit", async () => {
+      this.removeFields();
+      await editMediaOpen(uuid, "Album");
+    });
   }
 
   async spawnForPerformerInLibrary(uuid: string) {
@@ -125,6 +129,10 @@ export class ContextMenu {
     this.addField("Add to playlist", async () => {
       this.removeFields();
       await this.spawnForSellectPlaylist(uuid, "Performer");
+    });
+    this.addField("Edit", async () => {
+      this.removeFields();
+      await editMediaOpen(uuid, "Performer");
     });
   }
 
@@ -141,6 +149,10 @@ export class ContextMenu {
       this.removeFields();
       await this.spawnForSellectPlaylist(uuid, "Playlist");
     });
+    this.addField("Edit", async () => {
+      this.removeFields();
+      await editMediaOpen(uuid, "Playlist");
+    });
   }
 
   async spawnForTrackInQueue(uuid: string) {
@@ -150,6 +162,28 @@ export class ContextMenu {
     });
     this.addField("Remove", async () => {
       await removeTrack(uuid);
+      this.closeMenu();
+    });
+    this.addField("Add to playlist", async () => {
+      this.removeFields();
+      await this.spawnForSellectPlaylist(uuid, "Track");
+    });
+    this.addField("Edit", async () => {
+      this.removeFields();
+      await editMediaOpen(uuid, "Track");
+    });
+  }
+
+  async spawnForTrackInPlaylistEdit(uuid: string, playlistUuid: string, element: HTMLElement) {
+    this.addField("Remove from playlist", async () => {
+      this.removeFields();
+      await invoke("remove_track_from_playlist", { trackUuid: uuid, playlistUuid: playlistUuid });
+      element.remove();
+      this.closeMenu();
+    });
+    this.addField("Edit", async () => {
+      this.removeFields();
+      await editMediaOpen(uuid, "Track");
       this.closeMenu();
     });
   }

@@ -591,4 +591,19 @@ impl DB {
         }
         Ok(())
     }
+
+    pub fn remove_track_from_playlist(
+        &self,
+        track_uuid: String,
+        playlist_uuid: String,
+    ) -> Result<()> {
+        if let Some(playlist) = self
+            .get_every_playlist()?
+            .iter_mut()
+            .find(|playlist| playlist.uuid == playlist_uuid)
+        {
+            playlist.remove_track(self, track_uuid);
+        }
+        Ok(())
+    }
 }

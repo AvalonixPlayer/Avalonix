@@ -3,6 +3,12 @@ import { MediaType } from "../bindings/MediaType";
 import { PlayableResult } from "../bindings/PlayableResult";
 import { Track } from "../bindings/Track";
 import { pickFile } from "./filePicker";
+import { Album } from "../bindings/Album";
+import { Performer } from "../bindings/Performer";
+import { Playlist } from "../bindings/Playlist";
+import { observeTracks, trackButtonTemplate } from "./tracksCreator";
+import { startTrack } from "./playQueue";
+import { ContextMenu } from "./contextMenu";
 
 const mediaPanel = (): string => `
   <div class="media-panel">
@@ -59,34 +65,169 @@ async function spawnForTrack(uuid: string) {
   });
 }
 
-const forAlbum = (): string => `
-  <div id="media-panel-main">
-      <input type="text" id="track-edit-title" placeholder="title">
-      <input type="text" id="track-edit-album" placeholder="album">
-      <input type="text" id="track-edit-performer" placeholder="performer">
-      <input type="text" id="track-edit-genre" placeholder="genre">
+async function spawnForAlbum(uuid: string) {
+  const html = `<div id="media-panel-main">
+      <input type="text" id="album-edit-title" placeholder="title">
+      <input type="text" id="album-edit-performer" placeholder="album">
   </div>`;
 
-const forPerformer = (): string => `
-  <div id="media-panel-main">
-      <input type="text" id="track-edit-title" placeholder="title">
-      <input type="text" id="track-edit-album" placeholder="album">
-      <input type="text" id="track-edit-performer" placeholder="performer">
-      <input type="text" id="track-edit-genre" placeholder="genre">
+  const album = (
+    await invoke<PlayableResult>("get_playable_by_id", {
+      mediaType: "Album",
+      id: uuid,
+    })
+  ).data as Album;
+
+
+  const panel = await removeAndSpawnPanel();
+  panel.insertAdjacentHTML("afterbegin", html);
+  const title = panel.querySelector("#album-edit-title") as HTMLInputElement;
+  title.value = album.title;
+  const performer = panel.querySelector("#album-edit-performer") as HTMLInputElement;
+  performer.value = album.performer;
+  document.getElementById("apply-media-panel")!.addEventListener("click", async () => {
+    await invoke("edit_album", {
+      uuid: uuid,
+      title: title.value,
+      performer: performer.value,
+    });
+  });
+}
+
+async function spawnForPerformer(uuid: string) {
+  const html = `<div id="media-panel-main">
+      <input type="text" id="performer-edit-title" placeholder="title">
   </div>`;
 
-const forPlaylist = (): string => `
-  <div id="media-panel-main">
-      <input type="text" id="track-edit-title" placeholder="title">
-      <input type="text" id="track-edit-album" placeholder="album">
-      <input type="text" id="track-edit-performer" placeholder="performer">
-      <input type="text" id="track-edit-genre" placeholder="genre">
+  const performer = (
+    await invoke<PlayableResult>("get_playable_by_id", {
+      mediaType: "Performer",
+      id: uuid,
+    })
+  ).data as Performer;
+
+
+  const panel = await removeAndSpawnPanel();
+  panel.insertAdjacentHTML("afterbegin", html);
+  const title = panel.querySelector("#performer-edit-title") as HTMLInputElement;
+  title.value = performer.title;
+  document.getElementById("apply-media-panel")!.addEventListener("click", async () => {
+    await invoke("edit_performer", {
+      uuid: uuid,
+      title: title.value,
+    });
+  });
+}
+
+async function spawnForPlaylist(uuid: string) {
+  const html = `<div id="media-panel-main">
+      <input type="text" id="playlist-edit-title" placeholder="title">
+      <div class="playable-list edit-playlist-tracks-list" id="edit-playlist-tracks-list"></div>
   </div>`;
+
+  const playlist = (
+    await invoke<PlayableResult>("get_playable_by_id", {
+      mediaType: "Playlist",
+      id: uuid,
+    })
+  ).data as Playlist;
+
+
+  const panel = await removeAndSpawnPanel();
+  panel.insertAdjacentHTML("afterbegin", html);
+  const title = panel.querySelector("#playlist-edit-title") as HTMLInputElement;
+  title.value = playlist.title;
+  const tracksList = panel.querySelector("#edit-playlist-tracks-list") as HTMLElement;
+
+  const observer = new IntersectionObserver(
+    (enteries, observer) => {
+      enteries.forEach(async (entry) => {
+        if (entry.isIntersecting) {
+          const element = entry.target as HTMLElement;
+          let trackUuid = element.getAttribute("data-uuid");
+          let track = (
+            await invoke<PlayableResult>("get_playable_by_id", {
+              mediaType: "Track",
+              id: trackUuid,
+            })
+          ).data as Track;
+
+          let trackTitle = element.querySelector(".track-title")!;
+          trackTitle.textContent = track.title;
+          let trackPerformer = element.querySelector(".track-performer")!;
+          trackPerformer.textContent = track.performer;
+          let trackGenre = element.querySelector(".track-genre")!;
+          trackGenre.textContent = track.genre;
+
+          element.addEventListener("contextmenu", async (e) => {
+            const pos = [e.pageX,e.pageY];
+            let menu = new ContextMenu(pos[0], pos[1]);
+            await menu.spawnForTrackInPlaylistEdit(trackUuid!, uuid, element);
+          });
+
+          element.addEventListener("click", async () => {
+            await startTrack(trackUuid!);
+          });
+
+          let trackCover: string = await invoke("get_track_cover", { id: trackUuid });
+
+          let trackCoverElement = element.querySelector("img") as HTMLImageElement;
+
+          trackCoverElement.animate([
+            { opacity: 0, transform: 'translateX(-20px)'},
+            { opacity: 1, transform: 'translateX(0)'}
+          ], {
+            duration: 1400,
+            easing: 'ease',
+            fill: 'forwards'
+          });
+
+          trackCoverElement.src = trackCover;
+
+          trackCoverElement.onerror = () => { trackCoverElement.classList.add('broken-cover'); };
+
+          observer.unobserve(element);
+        }
+      });
+    },
+    {
+      threshold: 0.1,
+    },
+
+  );
+
+  const allIds = playlist.tracks_ids;
+
+  allIds?.forEach(id => {
+    let trackButton = trackButtonTemplate(id);
+
+    tracksList!.insertAdjacentHTML("beforeend", trackButton);
+
+    const lastInsertedElement = tracksList!.lastElementChild as HTMLElement;
+
+    if (lastInsertedElement) {
+      observer.observe(lastInsertedElement);
+    }
+  });
+
+
+  document.getElementById("apply-media-panel")!.addEventListener("click", async () => {});
+}
 
 export async function editMediaOpen(uuid: string, mediaType: MediaType) {
   switch (mediaType) {
     case "Track":
       await spawnForTrack(uuid);
+      break;
+    case "Album":
+      await spawnForAlbum(uuid);
+      break;
+    case "Performer":
+      await spawnForPerformer(uuid);
+      break;
+    case "Playlist":
+      await spawnForPlaylist(uuid);
+      break;
   }
 }
 
