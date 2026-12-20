@@ -82,7 +82,33 @@
                 <button class="button" id="library-settings-button"><h2>Library</h2></button>
                 <button class="button" id="customization-settings-button"><h2>Customization</h2></button>
             </div>
-            <div class="tab" id="track-preview-tab">
+            <div class="tab" id="customization-settings-tab">
+                <div style="display: flex; align-items: center; padding-left: 40px; padding-top: 40px;">
+                    <input type="color" id="main-color">
+                    <h3>Main color</h3>
+                </div>
+                <div style="display: flex; align-items: center; padding-left: 40px; padding-top: 40px;">
+                    <input type="color" id="accent-color">
+                    <h3>Accent color</h3>
+                </div>
+                <div style="display: flex; align-items: center; padding-left: 40px; padding-top: 40px;">
+                    <input type="range" min="10" max="200" step="1" id="font-size">
+                    <h3>Font size</h3>
+                </div>
+
+                <button class="button apply-button" id="apply-customization-settings-button"><h2>Apply</h2></button>
+            </div>
+
+            <div class="tab" id="library-settings-tab">
+                <button class="button" id="update-library"><h2>Update library</h2></button>
+                <button class="button" id="sellect-folder"><h2>Sellect folder</h2></button>
+                <div style="display: flex; width: 100vw;">
+                    <select id="library-paths" style="width: 70vw; margin-right: 20px;">
+                    </select>
+                    <button class="button" id="remove-folder-from-lib" style="margin-right: 20px;"><h2>Remove</h2></button>
+                </div>
+
+                <button class="button apply-button" id="apply-library-settings-button"><h2>Apply</h2></button>
             </div>
         </div>
         <div class="panel" id="bottom-panel">

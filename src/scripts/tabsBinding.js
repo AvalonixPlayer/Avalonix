@@ -16,7 +16,8 @@ const tabBinding = {
   "playlists-tab-button": "playlists-list-tab",
   "queue-tab-button": "queue-list-tab",
   "settings-tab-button": "settings-tab",
-  //"current-track-show-button": "track-preview-tab",
+  "customization-settings-button": "customization-settings-tab",
+  "library-settings-button" : "library-settings-tab"
 };
 
 export async function initTabs() {

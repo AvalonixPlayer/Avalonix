@@ -6,7 +6,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   await init();
 });
 
-async function init() {
+export async function initLibrarySettings() {
   await themeProcess();
   await loadTheme();
   await fillPaths();

@@ -2,23 +2,12 @@ import { listen } from "@tauri-apps/api/event";
 import { createWindow } from "./windowCreator";
 import { invoke } from "@tauri-apps/api/core";
 import { Theme } from "../bindings/Theme";
+import { initCustomizationSettings } from "./secondaryWindows/customizationSettings";
+import { initLibrarySettings } from "./secondaryWindows/librarySettings";
 
 export async function initSettingsTab() {
-  const audioSettingsButton = document.getElementById("audio-settings-button");
-  const librarySettingsButton = document.getElementById("library-settings-button");
-  const customizationSettingsButton = document.getElementById("customization-settings-button");
-
-  audioSettingsButton!.addEventListener("click", async () => {
-    await createWindow("audio-settings");
-  });
-
-  librarySettingsButton!.addEventListener("click", async () => {
-    await createWindow("library-settings");
-  });
-
-  customizationSettingsButton!.addEventListener("click", async () => {
-    await createWindow("customization-settings");
-  });
+  await initLibrarySettings();
+  await initCustomizationSettings();
 }
 
 export async function themeProcess() {

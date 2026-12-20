@@ -8,7 +8,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   await init();
 });
 
-async function init() {
+export async function initCustomizationSettings() {
   await fillCusomization();
   await themeProcess();
 }
@@ -20,7 +20,7 @@ async function fillCusomization() {
   const mainColor = document.getElementById("main-color") as HTMLInputElement;
   const accentColor = document.getElementById("accent-color") as HTMLInputElement;
   const fontSize = document.getElementById("font-size") as HTMLInputElement;
-  const save = document.getElementById("save-settings-button");
+  const save = document.getElementById("apply-customization-settings-button");
 
   const theme = await invoke<Theme>("get_theme");
 
@@ -35,6 +35,8 @@ async function fillCusomization() {
     theme.accent_color = accentColor.value;
   });
 
+  fontSize.value = (theme.font_size * 100).toString();
+  updateSlider(fontSize);
   fontSize.addEventListener("change", () => {
     updateSlider(fontSize);
     theme.font_size = Number.parseFloat(fontSize.value) / 100;

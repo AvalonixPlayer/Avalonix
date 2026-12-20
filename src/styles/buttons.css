@@ -194,3 +194,10 @@
 .drag-drop-cur {
     opacity: 0.2;
 }
+
+.apply-button {
+    display: flex;
+    position: fixed;
+    right: 20px;
+    bottom: calc(var(--playback-panel-height) + 20px);
+}
