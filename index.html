@@ -139,10 +139,18 @@
                     </button>
                 </div>
                 <div id="queue-secondary-buttons">
-                    <div></div>
-                    <button class="button queue-control" id="shuffle-button">
-                        <img src="src/assets/settings.png">
-                    </button>
+                    <div class="row">
+                        <div class="row" style="padding-right: 10px;">
+                            <input type="range" min="0" max="100" value="100" style="padding: 5px;" id="volume-slider">
+                            <button class="button queue-control" id="volume-button">
+                                <img src="src/assets/volume.png">
+                            </button>
+                        </div>
+
+                        <button class="button queue-control" id="shuffle-button">
+                            <img src="src/assets/settings.png">
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>

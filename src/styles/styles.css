@@ -30,3 +30,8 @@ body {
     overflow: hidden;
     user-select: none;
 }
+
+.row {
+    display: flex;
+    flex-direction: row;
+}

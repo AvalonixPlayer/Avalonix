@@ -39,3 +39,18 @@ pub async fn try_seek(
 ) -> Result<(), String> {
     player.lock_unw().seek(pos).map_err(|err| err.to_string())
 }
+
+#[tauri::command]
+pub async fn get_volume(player: tauri::State<'_, Arc<Mutex<MediaPlayer>>>) -> Result<f32, ()> {
+    let volume = player.lock_unw().get_volume();
+    Ok(volume)
+}
+
+#[tauri::command]
+pub async fn set_volume(
+    player: tauri::State<'_, Arc<Mutex<MediaPlayer>>>,
+    volume: f32,
+) -> Result<(), ()> {
+    player.lock_unw().set_volume(volume);
+    Ok(())
+}

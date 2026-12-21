@@ -11,7 +11,7 @@ use cpal::traits::HostTrait;
 use rodio::{Decoder, DeviceSinkBuilder, MixerDeviceSink, Player};
 
 use crate::{
-    events::Event,
+    events::Event::{self, VolumeChanged},
     media::{play_queue, track::Track},
 };
 
@@ -51,7 +51,8 @@ impl MediaPlayer {
     }
 
     pub fn set_volume(&self, volume: f32) {
-        self.player.set_volume(volume);
+        self.player.set_volume(volume / 100.0);
+        self.events_sender.lock_unw().send(VolumeChanged).unwrap();
     }
 
     pub fn get_volume(&self) -> f32 {

@@ -29,6 +29,9 @@ pub fn run() -> Result<()> {
                     Event::CurTrackChanged => {
                         _ = app_handle.emit("cur-track-changed", ());
                     }
+                    Event::VolumeChanged => {
+                        _ = app_handle.emit("volume-changed", ());
+                    }
                 }
             });
 
@@ -70,7 +73,9 @@ pub fn run() -> Result<()> {
             commands::get_shuffle_state,
             commands::swap_tracks,
             commands::convert_cover,
-            commands::remove_track_from_playlist
+            commands::remove_track_from_playlist,
+            commands::set_volume,
+            commands::get_volume
         ])
         .manage(api.db)
         .manage(api.media_player)
