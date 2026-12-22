@@ -2,7 +2,12 @@ use std::thread;
 
 use anyhow::Result;
 use avalonix_api::{events::Event, logger::debug};
-use tauri::{Emitter, Manager};
+use tauri::{
+    menu::{Menu, MenuItem},
+    tray::{MouseButton, TrayIconBuilder, TrayIconEvent},
+    App, Emitter, Manager, Window, WindowEvent,
+};
+use tauri_plugin_prevent_default::Error;
 
 use crate::api::init_api;
 
@@ -17,6 +22,8 @@ pub fn run() -> Result<()> {
         .plugin(tauri_plugin_prevent_default::init())
         .setup(|app| {
             let app_handle = app.app_handle().clone();
+
+            init_tray(app)?;
 
             thread::spawn(move || loop {
                 match api.events_reciver.recv().unwrap() {
@@ -81,7 +88,58 @@ pub fn run() -> Result<()> {
         .manage(api.media_player)
         .manage(api.queue)
         .manage(api.settings)
+        .on_window_event(|window, event| init_window_event(window, event))
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+    Ok(())
+}
+
+fn init_window_event(window: &Window, event: &WindowEvent) {
+    if let WindowEvent::CloseRequested { api, .. } = event {
+        api.prevent_close();
+        window.hide().unwrap();
+    }
+}
+
+fn init_tray(app: &mut App) -> Result<(), Error> {
+    let show_i = MenuItem::with_id(app, "show", "Show", true, None::<&str>)?;
+    let quit_i = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
+
+    let menu = Menu::with_items(app, &[&show_i, &quit_i])?;
+
+    TrayIconBuilder::new()
+        .icon(app.default_window_icon().unwrap().clone())
+        .show_menu_on_left_click(false)
+        .menu(&menu)
+        .on_menu_event(|app, event| match event.id().as_ref() {
+            "show" => {
+                let every_windows = app.webview_windows();
+                if let Some(window) = every_windows.get("main") {
+                    let _ = window.unminimize();
+                    let _ = window.show();
+                    let _ = window.set_focus();
+                }
+            }
+            "quit" => {
+                app.exit(0);
+            }
+            _ => {}
+        })
+        .on_tray_icon_event(|tray, event| match event {
+            TrayIconEvent::DoubleClick {
+                button: MouseButton::Left,
+                ..
+            } => {
+                let app = tray.app_handle();
+                if let Some(window) = app.get_webview_window("main") {
+                    let _ = window.unminimize();
+                    let _ = window.show();
+                    let _ = window.set_focus();
+                }
+            }
+            _ => {}
+        })
+        .build(app)?;
+
     Ok(())
 }
