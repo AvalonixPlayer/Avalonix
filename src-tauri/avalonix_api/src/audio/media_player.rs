@@ -7,16 +7,16 @@ use std::{
 
 use anyhow::{Context, Result, anyhow};
 use better_sms::mutex::MutexWork;
-use cpal::traits::HostTrait;
-use rodio::{Decoder, DeviceSinkBuilder, MixerDeviceSink, Player};
+use rodio::{Decoder, DeviceTrait, MixerDeviceSink, Player, cpal, cpal::traits::HostTrait};
 
 use crate::{
     events::Event::{self, VolumeChanged},
-    media::{play_queue, track::Track},
+    logger::{self, error},
+    media::track::Track,
 };
 
 pub struct MediaPlayer {
-    handle: MixerDeviceSink,
+    _handle: MixerDeviceSink,
     player: Player,
     pub cur_track: Option<Track>,
     events_sender: Arc<Mutex<Sender<Event>>>,
@@ -24,11 +24,22 @@ pub struct MediaPlayer {
 
 impl MediaPlayer {
     pub fn new(events_sender: &Arc<Mutex<Sender<Event>>>) -> Result<Self> {
-        let handle = rodio::DeviceSinkBuilder::open_default_sink()?;
+        //let builder = De
+        //let handle = rodio::DeviceSinkBuilder::open_default_sink()?;
+        let cpal_device = cpal::default_host()
+            .default_output_device()
+            .ok_or(anyhow!("No output device"))?;
+        let device: rodio::Device = cpal_device.into();
+
+        let builder = rodio::DeviceSinkBuilder::default();
+        let handle = builder
+            .with_error_callback(|err| error(err.to_string()))
+            .with_device(device)
+            .open_stream()?;
         let player = rodio::Player::connect_new(handle.mixer());
 
         Ok(Self {
-            handle,
+            _handle: handle,
             player,
             cur_track: None,
             events_sender: events_sender.clone(),
@@ -134,9 +145,11 @@ impl MediaPlayer {
         thread::spawn(move || {
             loop {
                 let mut player = player.lock_unw();
+
                 if (player.get_end_pos() as i64) - (player.get_cur_pos() as i64) <= 0 {
                     player.stop();
                 }
+
                 drop(player);
                 sleep(Duration::from_millis(100));
             }
