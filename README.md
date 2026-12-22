@@ -7,9 +7,13 @@
 
 Avalonix is ​​a completely free, open-source audio player. We make it so we'd want to use it ourselves.
 
-# What we using
-
-We use rust+tauri, as well as other libraries.
+# Features
+- Library scaning ❎
+- Media playing ❎
+- Tray icon ❎
+- Customization ❎
+- Metadata editing ❎
+- Equalizer ✖️
 
 # Contribution
 
