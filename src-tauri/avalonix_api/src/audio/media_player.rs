@@ -67,7 +67,6 @@ impl MediaPlayer {
             cur_track: None,
             events_sender: events_sender.clone(),
             error_reciver: error_reciver,
-            last_pos: 0,
         })
     }
 
