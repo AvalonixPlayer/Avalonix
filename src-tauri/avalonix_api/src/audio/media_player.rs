@@ -1,17 +1,23 @@
 use std::{
     fs::File,
-    sync::{Arc, Mutex, mpsc::Sender},
+    ops::Deref,
+    ptr::null,
+    sync::{
+        Arc, Mutex,
+        mpsc::{self, Receiver, Sender},
+    },
     thread::{self, sleep},
     time::Duration,
 };
 
 use anyhow::{Context, Result, anyhow};
 use better_sms::mutex::MutexWork;
+use rkyv::DeserializeUnsized;
 use rodio::{Decoder, DeviceTrait, MixerDeviceSink, Player, cpal, cpal::traits::HostTrait};
 
 use crate::{
     events::Event::{self, VolumeChanged},
-    logger::{self, error},
+    logger::{self, debug, error, fatal},
     media::track::Track,
 };
 
@@ -20,12 +26,12 @@ pub struct MediaPlayer {
     player: Player,
     pub cur_track: Option<Track>,
     events_sender: Arc<Mutex<Sender<Event>>>,
+    error_reciver: Arc<Mutex<Receiver<()>>>,
 }
 
 impl MediaPlayer {
-    pub fn new(events_sender: &Arc<Mutex<Sender<Event>>>) -> Result<Self> {
-        //let builder = De
-        //let handle = rodio::DeviceSinkBuilder::open_default_sink()?;
+    fn new_sink() -> Result<(MixerDeviceSink, Arc<Mutex<Receiver<()>>>)> {
+        let (error_sender, error_reciver) = mpsc::channel();
         let cpal_device = cpal::default_host()
             .default_output_device()
             .ok_or(anyhow!("No output device"))?;
@@ -33,16 +39,35 @@ impl MediaPlayer {
 
         let builder = rodio::DeviceSinkBuilder::default();
         let handle = builder
-            .with_error_callback(|err| error(err.to_string()))
+            .with_error_callback(move |err| {
+                error_sender.send(()).unwrap();
+                error(err.to_string());
+            })
             .with_device(device)
             .open_stream()?;
-        let player = rodio::Player::connect_new(handle.mixer());
+
+        Ok((handle, Arc::new(Mutex::new(error_reciver))))
+    }
+
+    pub fn update_player(&mut self) -> Result<()> {
+        let (sink, error_reciver) = Self::new_sink()?;
+        self.player = rodio::Player::connect_new(sink.mixer());
+        self.error_reciver = error_reciver;
+        self._handle = sink;
+        Ok(())
+    }
+
+    pub fn new(events_sender: &Arc<Mutex<Sender<Event>>>) -> Result<Self> {
+        let (sink, error_reciver) = Self::new_sink()?;
+        let player = rodio::Player::connect_new(sink.mixer());
 
         Ok(Self {
-            _handle: handle,
+            _handle: sink,
             player,
             cur_track: None,
             events_sender: events_sender.clone(),
+            error_reciver: error_reciver,
+            last_pos: 0,
         })
     }
 
@@ -141,10 +166,12 @@ impl MediaPlayer {
     }
 
     pub fn update(player: &Arc<Mutex<Self>>) -> Result<()> {
-        let player = player.clone();
+        let player1 = player.clone();
+        let player2 = player.clone();
+
         thread::spawn(move || {
             loop {
-                let mut player = player.lock_unw();
+                let mut player = player1.lock_unw();
 
                 if (player.get_end_pos() as i64) - (player.get_cur_pos() as i64) <= 0 {
                     player.stop();
@@ -154,6 +181,20 @@ impl MediaPlayer {
                 sleep(Duration::from_millis(100));
             }
         });
+
+        thread::spawn(move || {
+            loop {
+                let error_reciver = player2.lock_unw().error_reciver.clone();
+                error_reciver.lock_unw().recv().unwrap();
+                let mut player = player2.lock_unw();
+                player.try_refresh_sink().unwrap();
+            }
+        });
+        Ok(())
+    }
+
+    pub fn try_refresh_sink(&mut self) -> Result<()> {
+        self.update_player().unwrap();
         Ok(())
     }
 }
