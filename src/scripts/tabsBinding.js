@@ -17,14 +17,14 @@ const tabBinding = {
   "queue-tab-button": "queue-list-tab",
   "settings-tab-button": "settings-tab",
   "customization-settings-button": "customization-settings-tab",
-  "library-settings-button" : "library-settings-tab"
+  "library-settings-button": "library-settings-tab",
 };
 
 export async function initTabs() {
   disable_all();
 
   Object.entries(tabBinding).forEach((tab, i) => {
-    document.getElementById(tab[0]).addEventListener("click", async () => {
+    document.getElementById(tab[0])?.addEventListener("click", async () => {
       disable_all();
       sections.find((x) => x.id == tab[1]).style.display = "flex";
       if (i == 0) await resetSearchMedia();
@@ -34,6 +34,11 @@ export async function initTabs() {
       if (i == 4) await fillPlaylistsLibrary();
     });
   });
+}
+
+export async function openShowMediaTab() {
+  disable_all();
+  document.getElementById("media-show-tab").style.display = "flex";
 }
 
 function disable_all() {

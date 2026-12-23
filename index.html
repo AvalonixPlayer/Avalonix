@@ -35,6 +35,7 @@
 
         </div>
         <div class="panel" id="right-panel">
+
             <div class="tab" id="media-search-tab">
                 <input type="text" id="media-search-field" placeholder="Request" autocomplete="off">
                 <div class="playable-list search-list" id="search-result-tracks"></div>
@@ -42,6 +43,7 @@
                 <div class="playable-list search-list" id="search-result-performers"></div>
                 <div class="playable-list search-list" id="search-result-playlists"></div>
             </div>
+
             <div class="tab" id="tracks-list-tab">
                 <select class="sort-select" id="tracks-sort-select">
                     <option value="ByName"><h4>Name</h4></option>
@@ -58,6 +60,7 @@
                 </select>
                 <div class="playable-list" id="albums-list"></div>
             </div>
+
             <div class="tab" id="performers-list-tab">
                 <select class="sort-select" id="performers-sort-select">
                     <option value="ByName"><h4>Name</h4></option>
@@ -65,6 +68,7 @@
                 </select>
                 <div class="playable-list" id="performers-list"></div>
             </div>
+
             <div class="tab" id="playlists-list-tab">
                 <div id="playlists-create-line">
                     <input type="text" id="new-playlist-name" placeholder="New playlist name" autocomplete="off">
@@ -74,14 +78,17 @@
                 </div>
                 <div class="playable-list" id="playlists-list"></div>
             </div>
+
             <div class="tab" id="queue-list-tab">
                 <div class="playable-list" id="queue-list"></div>
             </div>
+
             <div class="tab" id="settings-tab">
                 <button class="button" id="audio-settings-button"><h2>Audio</h2></button>
                 <button class="button" id="library-settings-button"><h2>Library</h2></button>
                 <button class="button" id="customization-settings-button"><h2>Customization</h2></button>
             </div>
+
             <div class="tab" id="customization-settings-tab">
                 <div style="display: flex; align-items: center; padding-left: 40px; padding-top: 40px;">
                     <input type="color" id="main-color">
@@ -110,7 +117,17 @@
 
                 <button class="button apply-button" id="apply-library-settings-button"><h2>Apply</h2></button>
             </div>
+
+            <div class="tab" id="media-show-tab">
+                <div class="playable-list" id="media-show-result-tracks"></div>
+                <div class="playable-list" id="media-show-result-albums"></div>
+                <div class="playable-list" id="media-show-result-performers"></div>
+                <div class="playable-list" id="media-show-result-playlists"></div>
+            </div>
+
         </div>
+
+
         <div class="panel" id="bottom-panel">
             <div id="playtime-grid">
                 <h4 id="played-time">0:0</h4>
@@ -126,6 +143,7 @@
                         <h5>Performer name</h5>
                     </div>
                 </div>
+
                 <div id="queue-control-buttons">
                     <div></div>
                     <button class="button queue-control" id="previous-track-button">
@@ -138,6 +156,7 @@
                         <img src="src/assets/next_track.png">
                     </button>
                 </div>
+
                 <div id="queue-secondary-buttons">
                     <div class="row">
                         <div class="row" style="padding-right: 10px;">

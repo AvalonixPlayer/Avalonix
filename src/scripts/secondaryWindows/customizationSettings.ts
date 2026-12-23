@@ -3,11 +3,6 @@ import { Theme } from "../../bindings/Theme";
 import { initSliders, updateSlider } from "../slider";
 import { loadTheme, themeProcess } from "../settings";
 
-
-window.addEventListener("DOMContentLoaded", async () => {
-  await init();
-});
-
 export async function initCustomizationSettings() {
   await fillCusomization();
   await themeProcess();

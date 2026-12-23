@@ -4,6 +4,8 @@ import { PlayableResult } from "../bindings/PlayableResult";
 import { Playlist } from "../bindings/Playlist";
 import { MediaType } from "../bindings/MediaType";
 import { editMediaOpen } from "./editMedia";
+import { openShowMediaTab } from "./tabsBinding";
+import { showMedia } from "./showMedia";
 
 export class ContextMenu {
   private x: number = 0;
@@ -40,9 +42,12 @@ export class ContextMenu {
 
   }
 
-  private async addField(name: string, callback: (...args: any[]) => Promise<void>) {
+  private async addField(name: string, id: string | null, callback: (...args: any[]) => Promise<void>) {
     const menu = document.getElementById("alive-context") as HTMLElement;
     menu.insertAdjacentHTML("beforeend", this.fieldTemp(name));
+    if (id != null) {
+      (menu.lastChild! as HTMLElement).id = id;
+    }
     menu.lastChild!.addEventListener("click", async () => {
       await callback();
     });
@@ -79,108 +84,123 @@ export class ContextMenu {
   }
 
   async spawnForTrackInLibrary(uuid: string) {
-    this.addField("Add to queue", async () => {
+    this.addField("Add to queue", null, async () => {
       await addMediaToQueue("Track", uuid);
       this.closeMenu();
     });
-    this.addField("Set queue", async () => {
+    this.addField("Set queue", null, async () => {
       await setMediaToQueue("Track", uuid);
       this.closeMenu();
     });
-    this.addField("Add to playlist", async () => {
+    this.addField("Add to playlist", null, async () => {
       this.removeFields();
       await this.spawnForSellectPlaylist(uuid, "Track");
     });
-    this.addField("Edit", async () => {
+    this.addField("Edit", null, async () => {
       this.removeFields();
       await editMediaOpen(uuid, "Track");
     });
   }
 
   async spawnForAlbumInLibrary(uuid: string) {
-    this.addField("Add to queue", async () => {
+    this.addField("Add to queue", null, async () => {
       await addMediaToQueue("Album", uuid);
       this.closeMenu();
     });
-    this.addField("Set queue", async () => {
+    this.addField("Set queue", null, async () => {
       await setMediaToQueue("Album", uuid);
       this.closeMenu();
     });
-    this.addField("Add to playlist", async () => {
+    this.addField("Add to playlist", null, async () => {
       this.removeFields();
       await this.spawnForSellectPlaylist(uuid, "Album");
     });
-    this.addField("Edit", async () => {
+    this.addField("Edit", null, async () => {
       this.removeFields();
       await editMediaOpen(uuid, "Album");
+    });
+    this.addField("Show", "show-media-button", async () => {
+      this.removeFields();
+      await openShowMediaTab();
+      await showMedia("Album", uuid);
     });
   }
 
   async spawnForPerformerInLibrary(uuid: string) {
-    this.addField("Add to queue", async () => {
+    this.addField("Add to queue", null, async () => {
       await addMediaToQueue("Performer", uuid);
       this.closeMenu();
     });
-    this.addField("Set queue", async () => {
+    this.addField("Set queue", null, async () => {
       await setMediaToQueue("Performer", uuid);
       this.closeMenu();
     });
-    this.addField("Add to playlist", async () => {
+    this.addField("Add to playlist", null, async () => {
       this.removeFields();
       await this.spawnForSellectPlaylist(uuid, "Performer");
     });
-    this.addField("Edit", async () => {
+    this.addField("Edit", null, async () => {
       this.removeFields();
       await editMediaOpen(uuid, "Performer");
+    });
+    this.addField("Show", "show-media-button", async () => {
+      this.removeFields();
+      await openShowMediaTab();
+      await showMedia("Performer", uuid);
     });
   }
 
   async spawnForPlaylist(uuid: string) {
-    this.addField("Add to queue", async () => {
+    this.addField("Add to queue", null, async () => {
       await addMediaToQueue("Playlist", uuid);
       this.closeMenu();
     });
-    this.addField("Set queue", async () => {
+    this.addField("Set queue", null, async () => {
       await setMediaToQueue("Playlist", uuid);
       this.closeMenu();
     });
-    this.addField("Add to playlist", async () => {
+    this.addField("Add to playlist", null, async () => {
       this.removeFields();
       await this.spawnForSellectPlaylist(uuid, "Playlist");
     });
-    this.addField("Edit", async () => {
+    this.addField("Edit", null, async () => {
       this.removeFields();
       await editMediaOpen(uuid, "Playlist");
+    });
+    this.addField("Show", "show-media-button", async () => {
+      this.removeFields();
+      await openShowMediaTab();
+      await showMedia("Playlist", uuid);
     });
   }
 
   async spawnForTrackInQueue(uuid: string) {
-    this.addField("Start", async () => {
+    this.addField("Start", null, async () => {
       await startTrack(uuid);
       this.closeMenu();
     });
-    this.addField("Remove", async () => {
+    this.addField("Remove", null, async () => {
       await removeTrack(uuid);
       this.closeMenu();
     });
-    this.addField("Add to playlist", async () => {
+    this.addField("Add to playlist", null, async () => {
       this.removeFields();
       await this.spawnForSellectPlaylist(uuid, "Track");
     });
-    this.addField("Edit", async () => {
+    this.addField("Edit", null, async () => {
       this.removeFields();
       await editMediaOpen(uuid, "Track");
     });
   }
 
   async spawnForTrackInPlaylistEdit(uuid: string, playlistUuid: string, element: HTMLElement) {
-    this.addField("Remove from playlist", async () => {
+    this.addField("Remove from playlist",null, async () => {
       this.removeFields();
       await invoke("remove_track_from_playlist", { trackUuid: uuid, playlistUuid: playlistUuid });
       element.remove();
       this.closeMenu();
     });
-    this.addField("Edit", async () => {
+    this.addField("Edit",null, async () => {
       this.removeFields();
       await editMediaOpen(uuid, "Track");
       this.closeMenu();
@@ -202,7 +222,7 @@ export class ContextMenu {
           id: id,
         })
       ).data as Playlist;
-      this.addField(playlist.title, async () => {
+      this.addField(playlist.title, null, async () => {
         await invoke("add_media_to_playlist", {
           playlistUuid: id,
           uuid: uuid,

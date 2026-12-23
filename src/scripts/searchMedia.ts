@@ -77,6 +77,7 @@ async function fillAlbums(request: String) {
     nameFilter: request
   }).catch(() => console.error("Error while getting albums ids"));
 
+
   let list = document.getElementById("search-result-albums");
   list!.innerHTML = "";
 
