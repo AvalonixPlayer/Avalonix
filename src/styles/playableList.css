@@ -6,6 +6,10 @@
     width: 100%;
 }
 
+.media-show-list {
+    padding-top: 0px !important;
+}
+
 .playable-list.albums-set {
     padding: 0;
     padding-left: 20px;

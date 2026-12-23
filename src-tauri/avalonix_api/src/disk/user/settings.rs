@@ -4,13 +4,17 @@ use anyhow::Result;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::disk::{disk_paths::settings_path, user::theme::Theme};
+use crate::{
+    audio::equalizer::EqualizerSettings,
+    disk::{disk_paths::settings_path, user::theme::Theme},
+};
 
-#[derive(Deserialize, Serialize, TS)]
+#[derive(Deserialize, Serialize, TS, Debug)]
 #[ts(export)]
 pub struct UserSettings {
     pub library_paths: Vec<String>,
     pub active_theme: Theme,
+    pub equalizer: EqualizerSettings,
     pub path_removed: bool,
 }
 
@@ -20,10 +24,12 @@ impl UserSettings {
             return Ok(result);
         }
         let theme = Theme::new();
+        let eq = EqualizerSettings::new();
 
         let settings = Self {
             library_paths: vec![],
             active_theme: theme,
+            equalizer: eq,
             path_removed: false,
         };
         Ok(settings)

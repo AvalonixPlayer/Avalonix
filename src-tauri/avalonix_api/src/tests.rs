@@ -24,7 +24,11 @@ mod tests {
     fn test_media_player() -> Result<()> {
         let (s, e) = mpsc::channel();
         let s_arc = s.create_mutex().create_arc();
-        let mut player = MediaPlayer::new(&s_arc)?;
+
+        let settings = UserSettings::open()?;
+        let eq = settings.equalizer;
+
+        let mut player = MediaPlayer::new(&s_arc, eq)?;
         let db = DB::open(&s_arc)?;
         let track = db
             .get_every_track()?
@@ -33,6 +37,7 @@ mod tests {
             .clone();
 
         player.play_track(&track);
+        thread::sleep(Duration::from_secs(100));
         for _ in 0..2 {
             thread::sleep(Duration::from_secs(1));
             player.change_pause_state();

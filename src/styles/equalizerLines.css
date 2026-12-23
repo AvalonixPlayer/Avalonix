@@ -1,0 +1,10 @@
+.equalizer-line {
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.equalizer-range {
+    width: calc(100vw - 100px - var(--left-panel-width));
+    padding-right: 10px;
+}

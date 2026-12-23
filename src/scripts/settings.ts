@@ -1,13 +1,14 @@
 import { listen } from "@tauri-apps/api/event";
-import { createWindow } from "./windowCreator";
 import { invoke } from "@tauri-apps/api/core";
 import { Theme } from "../bindings/Theme";
 import { initCustomizationSettings } from "./secondaryWindows/customizationSettings";
 import { initLibrarySettings } from "./secondaryWindows/librarySettings";
+import { initAudioSettings } from "./secondaryWindows/audioSettings";
 
 export async function initSettingsTab() {
   await initLibrarySettings();
   await initCustomizationSettings();
+  await initAudioSettings();
 }
 
 export async function themeProcess() {

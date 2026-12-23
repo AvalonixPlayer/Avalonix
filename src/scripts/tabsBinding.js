@@ -18,6 +18,7 @@ const tabBinding = {
   "settings-tab-button": "settings-tab",
   "customization-settings-button": "customization-settings-tab",
   "library-settings-button": "library-settings-tab",
+  "audio-settings-button" : "audio-settings-tab"
 };
 
 export async function initTabs() {

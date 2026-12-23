@@ -13,12 +13,16 @@ use std::{
 use anyhow::{Context, Result, anyhow};
 use better_sms::mutex::MutexWork;
 use rkyv::DeserializeUnsized;
-use rodio::{Decoder, DeviceTrait, MixerDeviceSink, Player, cpal, cpal::traits::HostTrait};
+use rodio::{
+    Decoder, DeviceTrait, MixerDeviceSink, Player, Source,
+    cpal::{self, traits::HostTrait},
+};
 
 use crate::{
+    audio::equalizer::{self, EqState, Equalizer, EqualizerSettings},
     events::Event::{self, VolumeChanged},
     logger::{self, debug, error, fatal},
-    media::track::Track,
+    media::track::{self, Track},
 };
 
 pub struct MediaPlayer {
@@ -27,6 +31,9 @@ pub struct MediaPlayer {
     pub cur_track: Option<Track>,
     events_sender: Arc<Mutex<Sender<Event>>>,
     error_reciver: Arc<Mutex<Receiver<()>>>,
+    eq_settings: EqualizerSettings,
+    last_time: u64,
+    eq_state: Option<Arc<Mutex<EqState>>>,
 }
 
 impl MediaPlayer {
@@ -57,7 +64,10 @@ impl MediaPlayer {
         Ok(())
     }
 
-    pub fn new(events_sender: &Arc<Mutex<Sender<Event>>>) -> Result<Self> {
+    pub fn new(
+        events_sender: &Arc<Mutex<Sender<Event>>>,
+        eq_settings: EqualizerSettings,
+    ) -> Result<Self> {
         let (sink, error_reciver) = Self::new_sink()?;
         let player = rodio::Player::connect_new(sink.mixer());
 
@@ -67,7 +77,22 @@ impl MediaPlayer {
             cur_track: None,
             events_sender: events_sender.clone(),
             error_reciver: error_reciver,
+            eq_settings,
+            last_time: 0,
+            eq_state: None,
         })
+    }
+
+    pub fn update_equalizer(&mut self, eq_settings: EqualizerSettings) -> Result<()> {
+        self.eq_settings = eq_settings;
+        if let Some(_) = &self.cur_track {
+            let bands = self.eq_settings.generate_bands();
+
+            if let Some(state) = &mut self.eq_state {
+                state.lock_unw().update(&bands)?;
+            }
+        }
+        Ok(())
     }
 
     pub fn play_track(&mut self, track: &Track) -> Result<()> {
@@ -75,7 +100,15 @@ impl MediaPlayer {
         let file = File::open(path)?;
         self.cur_track = Some(track.clone());
         self.stop();
-        self.player.append(Decoder::try_from(file)?);
+
+        let decoder = Decoder::try_from(file)?;
+
+        let bands = self.eq_settings.generate_bands();
+
+        let equalizer = Equalizer::new(decoder, &bands)?;
+
+        self.player.append(equalizer.0);
+        self.eq_state = Some(equalizer.1);
         self.play();
         self.seek(0)?;
         self.events_sender
@@ -175,6 +208,8 @@ impl MediaPlayer {
                 if (player.get_end_pos() as i64) - (player.get_cur_pos() as i64) <= 0 {
                     player.stop();
                 }
+
+                player.last_time = player.get_cur_pos();
 
                 drop(player);
                 sleep(Duration::from_millis(100));

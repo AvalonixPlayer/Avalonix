@@ -10,7 +10,10 @@ use avalonix_api::{
     events::Event,
     media::play_queue::PlayQueue,
 };
-use better_sms::{arc::ArcCreate, mutex::MutexCreate};
+use better_sms::{
+    arc::ArcCreate,
+    mutex::{MutexCreate, MutexWork},
+};
 
 pub struct API {
     pub db: Arc<RwLock<DB>>,
@@ -26,12 +29,16 @@ pub fn init_api() -> Result<API> {
     let sender_arc = sender.create_mutex().create_arc();
 
     let db = RwLock::new(DB::open(&sender_arc)?).create_arc();
-    let media_player = MediaPlayer::new(&sender_arc)?.create_mutex().create_arc();
+    let settings = Mutex::new(UserSettings::open()?).create_arc();
+
+    let media_player = MediaPlayer::new(&sender_arc, settings.lock_unw().equalizer.clone())?
+        .create_mutex()
+        .create_arc();
+
     _ = MediaPlayer::update(&media_player);
     let queue = PlayQueue::new(&media_player, &sender_arc)
         .create_mutex()
         .create_arc();
-    let settings = Mutex::new(UserSettings::open()?).create_arc();
 
     PlayQueue::play(&queue, &db)?;
 

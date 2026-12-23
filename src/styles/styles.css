@@ -11,6 +11,7 @@
 @import "inputs.css";
 @import "contextMenu.css";
 @import "mediaPanel.css";
+@import "equalizerLines.css";
 
 :root {
     --first-color: #1c1c1c;

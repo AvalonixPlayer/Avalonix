@@ -1,7 +1,7 @@
 <center><h1>Avalonix</h1></center>
 
 
-<img width="1920" height="1080" alt="изображение" src="https://github.com/user-attachments/assets/27ec912e-540e-4b29-af98-0e30340bce45" />
+<img width="1920" height="1080" alt="изображение" src="github/prev.jpg" />
 
 # About
 
@@ -13,7 +13,7 @@ Avalonix is ​​a completely free, open-source audio player. We make it so we'
 - Tray icon ❎
 - Customization ❎
 - Metadata editing ❎
-- Equalizer ✖️
+- Equalizer ❎
 
 # Contribution
 

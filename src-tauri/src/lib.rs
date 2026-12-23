@@ -82,7 +82,9 @@ pub fn run() -> Result<()> {
             commands::convert_cover,
             commands::remove_track_from_playlist,
             commands::set_volume,
-            commands::get_volume
+            commands::get_volume,
+            commands::update_equalizer,
+            commands::get_equalizer
         ])
         .manage(api.db)
         .manage(api.media_player)

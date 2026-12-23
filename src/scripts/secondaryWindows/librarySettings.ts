@@ -1,10 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { pickDir } from "../filePicker";
-import { loadTheme, themeProcess } from "../settings";
 
 export async function initLibrarySettings() {
-  await themeProcess();
-  await loadTheme();
   await fillPaths();
 }
 
@@ -16,7 +13,7 @@ async function fillPaths() {
 
   await fillList();
 
-  sellectFolder?.addEventListener("click", async () => {
+  sellectFolder!.addEventListener("click", async () => {
     const dir = await pickDir();
     if (dir != null) {
       await invoke("add_path_to_lib", { path: dir });

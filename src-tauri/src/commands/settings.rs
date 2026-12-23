@@ -3,7 +3,13 @@ use std::{
     sync::{Arc, Mutex},
 };
 
-use avalonix_api::disk::user::{settings::UserSettings, theme::Theme};
+use avalonix_api::{
+    audio::{
+        equalizer::{self, EqualizerSettings},
+        media_player::MediaPlayer,
+    },
+    disk::user::{settings::UserSettings, theme::Theme},
+};
 use base64::{engine::general_purpose, Engine};
 use better_sms::mutex::MutexWork;
 use tauri::{AppHandle, Emitter};
@@ -77,5 +83,30 @@ pub async fn set_theme(
     app.emit("theme-updated", {}).unwrap();
     settings.lock().unwrap().active_theme = theme;
     settings.lock_unw().save().map_err(|err| err.to_string())?;
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn get_equalizer(
+    settings: tauri::State<'_, Arc<Mutex<UserSettings>>>,
+) -> Result<EqualizerSettings, String> {
+    let equalizer = settings.lock().unwrap().equalizer.clone();
+    Ok(equalizer)
+}
+
+#[tauri::command]
+pub async fn update_equalizer(
+    settings: tauri::State<'_, Arc<Mutex<UserSettings>>>,
+    player: tauri::State<'_, Arc<Mutex<MediaPlayer>>>,
+    equalizer: EqualizerSettings,
+) -> Result<(), String> {
+    let mut settings = settings.lock_unw();
+    settings.equalizer = equalizer.clone();
+    let mut player = player.lock_unw();
+    player
+        .update_equalizer(equalizer)
+        .map_err(|err| err.to_string())?;
+
+    settings.save().map_err(|err| err.to_string())?;
     Ok(())
 }

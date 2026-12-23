@@ -10,5 +10,10 @@ export async function initSliders() {
 }
 
 export function updateSlider(slider: HTMLInputElement) {
-  slider.style.setProperty("--value", `${Number.parseInt(slider.value) / Number.parseInt(slider.max) * 100}%`);
+  const min = Number(slider.min) || 0;
+  const max = Number(slider.max) || 100;
+  const val = Number(slider.value);
+
+  const percent = ((val - min) / (max - min)) * 100;
+  slider.style.setProperty("--value", `${percent}%`);
 }

@@ -6,6 +6,7 @@ edition = "2024"
 [dependencies]
 anyhow = "1.0.102"
 better-sms = "0.1.2"
+biquad = "0.6.0"
 colored = "3.1.1"
 cpal = "0.17.3"
 glob = "0.3.3"
