@@ -18,14 +18,14 @@ export async function showMedia(source: MediaType, uuid: string) {
       {
         let albumsNamesWithId = await loadAlbums(tracksIds!);
         await fillTracks(tracksIds!);
-        await fillAlbums(tracksIds!, albumsNamesWithId);
+        await fillAlbums( albumsNamesWithId);
       }
       break;
     case "Playlist":
       {
         let albumsNamesWithId = await loadAlbums(tracksIds!);
         await fillTracks(tracksIds!);
-        await fillAlbums(tracksIds!, albumsNamesWithId);
+        await fillAlbums(albumsNamesWithId);
       }
       break;
   }
@@ -128,7 +128,7 @@ async function loadAlbums(tracksIds: string[]) {
   return Object.values(albumsNamesWithId);
 }
 
-async function fillAlbums(tracksIds: string[], albumsIds: string[]) {
+async function fillAlbums(albumsIds: string[]) {
   let list = document.getElementById("media-show-result-albums");
   list!.innerHTML = "";
 

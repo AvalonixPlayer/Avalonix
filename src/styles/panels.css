@@ -12,6 +12,8 @@
 }
 
 #left-panel {
+    display: flex;
+    justify-content: space-between;
     left: 0;
     width: var(--left-panel-width);
     background-color: var(--second-color);
@@ -45,6 +47,7 @@
     border-top: solid 1px;
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
+    border-top-left-radius: 0;
     background-color: var(--second-color);
     width: 100%;
     bottom: 0;

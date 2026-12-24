@@ -4,8 +4,7 @@ select,
 }
 
 select {
-border: 2px solid;
-
+  border: 2px solid;
   background: var(--accent-color);
   padding: 10px;
   transition: color 0.4s;
@@ -14,7 +13,7 @@ border: 2px solid;
   font-size: 20px;
   border: none;
 
-  font-family: "IBMPlexSans" !important;
+  font-family: var(--font-family);
 }
 
 ::picker(select) {

@@ -7,6 +7,7 @@ pub struct Theme {
     pub main_color: String,
     pub accent_color: String,
     pub font_size: f32,
+    pub font_famaly: String,
 }
 
 impl Theme {
@@ -15,6 +16,7 @@ impl Theme {
             main_color: "#1c1c1c".to_string(),
             accent_color: "#2E8B57".to_string(),
             font_size: 1.0,
+            font_famaly: "Arial".to_string(),
         }
     }
 }

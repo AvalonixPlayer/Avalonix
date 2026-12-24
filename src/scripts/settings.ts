@@ -23,4 +23,5 @@ export async function loadTheme() {
   document.documentElement.style.setProperty("--first-color", theme.main_color);
   document.documentElement.style.setProperty("--accent-color", theme.accent_color);
   document.documentElement.style.setProperty("--font-mult", theme.font_size.toString());
+  document.documentElement.style.setProperty("--font-family", `${theme.font_famaly}, Arial, sans-serif`);
 }

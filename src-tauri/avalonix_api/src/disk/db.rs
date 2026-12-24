@@ -39,7 +39,7 @@ pub struct DB {
     playlists_tree: sled::Tree,
 }
 
-const EXTS_TO_LIB: [&str; 4] = [".mp3", ".flac", ".wav", ".cue"];
+const EXTS_TO_LIB: [&str; 5] = [".mp3", ".flac", ".wav", ".cue", ".m4a"];
 
 impl DB {
     /// Opens avalonix media database
