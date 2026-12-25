@@ -298,15 +298,21 @@ impl Track {
         self.performer = performer;
         self.genre = genre;
 
-        if self.album != old_album {}
+        if let Ok(fs_metadata) = fs::metadata(&self.path) {
+            if let Ok(modified) = fs_metadata.modified() {
+                if let Ok(duration) = modified.duration_since(UNIX_EPOCH) {
+                    self.modified = duration;
+                }
+            }
+        }
 
         _ = db.update_in_db(self).map_err(|err| error(err.to_string()));
 
         if old_album != self.album {
-            db.add_track_to_media_array(&self.album, MediaArrayType::Album, self);
+            _ = db.add_track_to_media_array(&self.album, MediaArrayType::Album, self);
         }
         if old_performer != self.performer {
-            db.add_track_to_media_array(&self.performer, MediaArrayType::Performer, self);
+            _ = db.add_track_to_media_array(&self.performer, MediaArrayType::Performer, self);
         }
 
         info("Track updated");
