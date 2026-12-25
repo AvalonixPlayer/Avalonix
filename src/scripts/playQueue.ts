@@ -186,13 +186,13 @@ async function updatePlayqueueTrackPreview() {
     trackPreviewInControllName.textContent = track.title;
     trackPreviewInControllPerformer.textContent = track.performer;
 
+    trackPreviewInControllCover.classList.remove('broken-cover');
     trackPreviewInControllCover.src = trackCover;
-
     trackPreviewInControllCover.onerror = () => { trackPreviewInControllCover.classList.add('broken-cover'); };
 
     trackPreviewInControllCover.animate([
-      { opacity: 0, transform: 'translateX(-20px)'},
-      { opacity: 1, transform: 'translateX(0)'}
+      { opacity: 0},
+      { opacity: 1}
     ], {
       duration: 1400,
       easing: 'ease',
