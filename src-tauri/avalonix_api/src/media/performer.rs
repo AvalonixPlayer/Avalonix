@@ -9,12 +9,7 @@ use uuid::Uuid;
 use crate::{
     disk::db::DB,
     logger::{debug, error},
-    media::{
-        media_array::MediaArray,
-        media_trait::Media,
-        playable_type::MediaType,
-        track::Track,
-    },
+    media::{media_array::MediaArray, media_trait::Media, playable_type::MediaType, track::Track},
 };
 
 #[derive(Archive, Deserialize, Serialize, serde::Serialize, serde::Deserialize, TS, Clone)]
@@ -182,7 +177,7 @@ impl Media for Performer {
 }
 
 impl MediaArray for Performer {
-    fn add_track(&mut self, db: &DB, track_uuid: String) {
+    fn add_track(&mut self, db: &DB, track_uuid: String, _path: String) {
         self.tracks_ids.push(track_uuid);
         _ = db.update_in_db(self);
     }

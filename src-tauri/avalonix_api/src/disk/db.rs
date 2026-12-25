@@ -1,5 +1,5 @@
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, HashMap, HashSet},
     format, fs,
     sync::{Arc, Mutex, mpsc::Sender},
     vec,
@@ -124,7 +124,7 @@ impl DB {
                     .iter_mut()
                     .find(|album| album.title == media_array_name.as_ref())
                 {
-                    album.add_track(self, track.uuid.clone());
+                    album.add_track(self, track.uuid.clone(), "".to_string());
                 } else {
                     Album::create_new_for_track(self, track);
                 }
@@ -135,7 +135,7 @@ impl DB {
                     .iter_mut()
                     .find(|performer| performer.title == media_array_name.as_ref())
                 {
-                    performer.add_track(self, track.uuid.clone());
+                    performer.add_track(self, track.uuid.clone(), "".to_string());
                 } else {
                     Performer::create_new_for_track(self, track);
                 }
@@ -146,7 +146,7 @@ impl DB {
                     .iter_mut()
                     .find(|playlist| playlist.title == media_array_name.as_ref())
                 {
-                    playlist.add_track(self, track.uuid.clone());
+                    playlist.add_track(self, track.uuid.clone(), "".to_string());
                 } else {
                     error("Playlist don`t exists");
                 }
@@ -191,7 +191,7 @@ impl DB {
                     .iter_mut()
                     .find(|playlist| playlist.title == media_array_name.as_ref())
                 {
-                    playlist.add_track(self, track.uuid.clone());
+                    playlist.add_track(self, track.uuid.clone(), "".to_string());
                 } else {
                     error("Playlist don`t exists");
                 }
@@ -516,6 +516,7 @@ impl DB {
 
         Album::create_albums(self, &actual_tracks)?;
         Performer::create_performers(self, &actual_tracks)?;
+
         self.events_sender
             .lock_unw()
             .send(Event::UpdateLibrary)
@@ -583,8 +584,11 @@ impl DB {
         }
 
         for id in tracks_uuids {
-            if !playlist.get_tracks_uuids().contains(&uuid) {
-                playlist.add_track(&self, id);
+            if let Ok(track) = self
+                .get_media_by_id(&id, MediaType::Track)
+                .map_err(|err| error(err))
+            {
+                playlist.add_track(&self, id, track.unwrap_as_track().path);
             }
         }
 

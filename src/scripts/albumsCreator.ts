@@ -93,10 +93,10 @@ export async function observeAlbums() {
           });
 
           albumCoverElement.animate([
-            { opacity: 0, transform: 'translateX(-20px)'},
-            { opacity: 1, transform: 'translateX(0)'}
+            { opacity: 0},
+            { opacity: 1}
           ], {
-            duration: 2400,
+            duration: 1000,
             easing: 'ease',
             fill: 'forwards'
           });

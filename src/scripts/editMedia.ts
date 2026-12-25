@@ -25,6 +25,7 @@ async function spawnForTrack(uuid: string) {
       <input type="text" id="track-edit-performer" placeholder="performer">
       <input type="text" id="track-edit-genre" placeholder="genre">
       <img class="cover album cover-in-library" id="track-edit-cover" src="">
+      <h4 id="track-path"></h4>
   </div>`;
   const track = (
     await invoke<PlayableResult>("get_playable_by_id", {
@@ -42,6 +43,8 @@ async function spawnForTrack(uuid: string) {
   performer.value = track.performer;
   const genre = panel.querySelector("#track-edit-genre") as HTMLInputElement;
   genre.value = track.genre;
+  const path = panel.querySelector("#track-path") as HTMLElement;
+  path.textContent = track.path;
   const coverUri: string = await invoke("get_track_cover", { id: uuid });
   const cover = panel.querySelector("#track-edit-cover") as HTMLImageElement;
   cover.src = coverUri;

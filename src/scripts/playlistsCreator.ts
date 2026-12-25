@@ -33,7 +33,7 @@ async function spawn(sortBy: string) {
     mediaType: "Playlist",
     sortBy: { SortPerformers: sortBy },
     nameFilter: ""
-  }).catch(() => console.error("Error while getting playlists in library ids"));
+  }).catch((err: String) => console.error(`Error while getting playlists in library ids: ${err}`));
 
   let playlists = document.getElementById("playlists-list");
   playlists!.innerHTML = "";
