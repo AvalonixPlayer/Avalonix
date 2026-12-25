@@ -474,15 +474,30 @@ impl DB {
             }
         }
 
-        let _: Vec<Track> = files_paths
-            .par_iter()
-            .flat_map_iter(|path| {
-                Track::get_tracks_by_path(path, tracks, self)
-                    .ok()
-                    .into_iter()
-                    .flatten()
-            })
-            .collect();
+        let pool = rayon::ThreadPoolBuilder::new()
+            .num_threads(8)
+            .build()
+            .unwrap();
+
+        let tracks: Vec<(Vec<Track>, Vec<Track>, Vec<Track>)> = pool.install(|| {
+            files_paths
+                .par_iter()
+                .filter_map(|path| {
+                    Track::get_tracks_by_path(path, tracks)
+                        .inspect_err(|err| error(err))
+                        .ok()
+                })
+                .collect()
+        });
+
+        for i in tracks {
+            for track_to_update in i.1 {
+                _ = self.update_in_db(&track_to_update);
+            }
+            for track_to_remove in i.2 {
+                _ = self.remove_from_db(&track_to_remove);
+            }
+        }
 
         for track in self.get_every_track()? {
             if !fs::exists(&track.source_path)? {

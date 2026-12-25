@@ -20,7 +20,7 @@ mod tests {
     };
     use better_sms::arc::ArcCreate;
 
-    #[test]
+    /*#[test]
     fn test_media_player() -> Result<()> {
         let (s, e) = mpsc::channel();
         let s_arc = s.create_mutex().create_arc();
@@ -49,22 +49,19 @@ mod tests {
         thread::sleep(Duration::from_secs(30));
         player.stop();
         Ok(())
-    }
+    }*/
 
-    /*#[test]
+    #[test]
     fn test_db() -> Result<()> {
         let args: Vec<String> = env::args().collect();
-        let settings = UserSettings::open()?;
-        let db = DB::open()?;
-        let every_tracks_in_db: &[Track] = &db.get_every_track()?[0..];
+        let mut settings = UserSettings::open()?;
+        let (s, e) = mpsc::channel();
+        let s_arc = s.create_mutex().create_arc();
+        let db = DB::open(&s_arc)?;
+        settings.path_removed = true;
 
-        if let Ok(media_path) = std::env::var("ADD_MEDIA") {
-            let tracks = Track::get_tracks_by_path(&media_path, every_tracks_in_db, &db)?;
-            let albums = Album::create_albums(&db, &db.get_every_track()?[0..])?;
-            let performers = Performer::create_performers(&db, &db.get_every_track()?[0..])?;
-        }
+        db.update(&mut settings);
 
-        db.update(&settings);
         let tracks = db.get_every_track()?;
         let albums = db.get_every_album()?;
         let performers = db.get_every_performer()?;
@@ -84,7 +81,7 @@ mod tests {
             debug(i);
         }
         Ok(())
-    }*/
+    }
 
     /*#[test]
     fn test_play_queue() -> Result<()> {

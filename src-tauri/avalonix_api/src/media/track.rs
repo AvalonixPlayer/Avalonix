@@ -5,7 +5,7 @@ use std::{
     time::{Duration, UNIX_EPOCH},
 };
 
-use anyhow::{Result, bail};
+use anyhow::{Result, anyhow, bail};
 use lofty::{
     config::ParseOptions,
     file::{AudioFile, TaggedFileExt},
@@ -56,23 +56,15 @@ impl Track {
     pub fn get_tracks_by_path<P: AsRef<str>>(
         path: P,
         every_tracks_in_db: &[Track],
-        db: &DB,
-    ) -> Result<Vec<Track>> {
+    ) -> Result<(Vec<Track>, Vec<Track>, Vec<Track>)> {
         let fs_metadata = fs::metadata(path.as_ref())?;
         let mut result = vec![];
+        let mut new_tracks = vec![];
+        let mut tracks_to_remove = vec![];
 
         let modified = fs_metadata.modified()?.duration_since(UNIX_EPOCH)?;
 
         if let Ok(cue) = parse_from_file(path.as_ref(), true) {
-            let create_new_tracks_with_save = || -> Result<()> {
-                let tracks = Self::tracks_from_cue(cue, &path, modified)?;
-                for track in tracks {
-                    db.add_to_db(&track)?;
-                    debug(format!("new track created: {}", track));
-                    result.push(track);
-                }
-                Ok(())
-            };
             if let Some(track) = every_tracks_in_db
                 .iter()
                 .find(|track| track.source_path == path.as_ref())
@@ -80,27 +72,17 @@ impl Track {
                 if modified == track.modified {
                     result.push(track.clone());
                 } else {
-                    db.remove_from_db(track)?;
-                    create_new_tracks_with_save()?;
+                    tracks_to_remove.push(track.clone());
+                    let tracks = Self::tracks_from_cue(cue, &path, modified)?;
+                    new_tracks.extend(tracks.clone());
+                    result.extend(tracks);
                 }
             } else {
-                create_new_tracks_with_save()?;
+                let tracks = Self::tracks_from_cue(cue, &path, modified)?;
+                new_tracks.extend(tracks.clone());
+                result.extend(tracks);
             }
         } else {
-            if every_tracks_in_db
-                .iter()
-                .any(|t| t.path == path.as_ref() && t.source_path != t.path)
-            {
-                return Ok(vec![]);
-            }
-
-            let mut create_new_track_with_save = || -> Result<()> {
-                let track = Self::new_track(&path, modified)?;
-                db.add_to_db(&track)?;
-                result.push(track);
-                Ok(())
-            };
-
             if let Some(track) = every_tracks_in_db
                 .iter()
                 .find(|track| track.path == path.as_ref())
@@ -108,15 +90,19 @@ impl Track {
                 if modified == track.modified {
                     result.push(track.clone());
                 } else {
-                    db.remove_from_db(track)?;
-                    create_new_track_with_save()?;
+                    tracks_to_remove.push(track.clone());
+                    let track = Self::new_track(&path, modified)?;
+                    new_tracks.push(track.clone());
+                    result.push(track);
                 }
             } else {
-                create_new_track_with_save()?;
+                let track = Self::new_track(&path, modified)?;
+                new_tracks.push(track.clone());
+                result.push(track);
             }
         }
 
-        Ok(result)
+        Ok((result, new_tracks, tracks_to_remove))
     }
 
     fn new_track<P: AsRef<str>>(path: P, modified: Duration) -> Result<Track> {
@@ -126,10 +112,10 @@ impl Track {
             .guess_file_type()?
             .read()?;
 
-        let tag = match tagged_file.primary_tag() {
-            Some(primary_tag) => primary_tag,
-            None => tagged_file.first_tag().expect("ERROR: No tags found!"),
-        };
+        let tag = tagged_file
+            .primary_tag()
+            .or_else(|| tagged_file.first_tag())
+            .ok_or_else(|| anyhow!("ERROR: No tags found!"))?;
 
         let title = tag
             .title()
