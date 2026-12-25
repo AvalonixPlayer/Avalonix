@@ -25,7 +25,7 @@ use crate::{
         media_trait::Media,
         performer::Performer,
         playable_type::{MediaType, PlayableResult},
-        playlist::Playlist,
+        playlist::{self, Playlist},
         track::Track,
     },
 };
@@ -124,7 +124,7 @@ impl DB {
                     .iter_mut()
                     .find(|album| album.title == media_array_name.as_ref())
                 {
-                    album.add_track(self, track.uuid.clone(), "".to_string());
+                    album.add_track(self, track.uuid.clone());
                 } else {
                     Album::create_new_for_track(self, track);
                 }
@@ -135,7 +135,7 @@ impl DB {
                     .iter_mut()
                     .find(|performer| performer.title == media_array_name.as_ref())
                 {
-                    performer.add_track(self, track.uuid.clone(), "".to_string());
+                    performer.add_track(self, track.uuid.clone());
                 } else {
                     Performer::create_new_for_track(self, track);
                 }
@@ -146,7 +146,7 @@ impl DB {
                     .iter_mut()
                     .find(|playlist| playlist.title == media_array_name.as_ref())
                 {
-                    playlist.add_track(self, track.uuid.clone(), "".to_string());
+                    playlist.add_track(self, track.uuid.clone());
                 } else {
                     error("Playlist don`t exists");
                 }
@@ -191,7 +191,7 @@ impl DB {
                     .iter_mut()
                     .find(|playlist| playlist.title == media_array_name.as_ref())
                 {
-                    playlist.add_track(self, track.uuid.clone(), "".to_string());
+                    playlist.add_track(self, track.uuid.clone());
                 } else {
                     error("Playlist don`t exists");
                 }
@@ -517,6 +517,15 @@ impl DB {
         Album::create_albums(self, &actual_tracks)?;
         Performer::create_performers(self, &actual_tracks)?;
 
+        let mut playlists = self.get_every_playlist()?;
+
+        for playlist in &mut playlists {
+            playlist
+                .tracks_ids
+                .retain(|uuid| actual_tracks.iter().any(|f| f.uuid == *uuid));
+            _ = self.update_in_db(playlist);
+        }
+
         self.events_sender
             .lock_unw()
             .send(Event::UpdateLibrary)
@@ -584,11 +593,11 @@ impl DB {
         }
 
         for id in tracks_uuids {
-            if let Ok(track) = self
+            if let Ok(_) = self
                 .get_media_by_id(&id, MediaType::Track)
                 .map_err(|err| error(err))
             {
-                playlist.add_track(&self, id, track.unwrap_as_track().path);
+                playlist.add_track(&self, id);
             }
         }
 

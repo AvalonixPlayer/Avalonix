@@ -17,7 +17,6 @@ use crate::{
 pub struct Playlist {
     pub uuid: String,
     pub tracks_ids: Vec<String>,
-    pub tracks_paths: Vec<String>,
     pub title: String,
 }
 
@@ -26,7 +25,6 @@ impl Playlist {
         Self {
             uuid: Uuid::new_v4().to_string(),
             tracks_ids: Vec::new(),
-            tracks_paths: Vec::new(),
             title: name,
         }
     }
@@ -74,10 +72,9 @@ impl Media for Playlist {
 }
 
 impl MediaArray for Playlist {
-    fn add_track(&mut self, db: &DB, track_uuid: String, path: String) {
-        if !self.tracks_ids.contains(&track_uuid) && !self.tracks_paths.contains(&path) {
+    fn add_track(&mut self, db: &DB, track_uuid: String) {
+        if !self.tracks_ids.contains(&track_uuid) {
             self.tracks_ids.push(track_uuid);
-            self.tracks_paths.push(path);
             _ = db.update_in_db(self);
         }
     }

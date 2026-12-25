@@ -177,7 +177,7 @@ impl Media for Performer {
 }
 
 impl MediaArray for Performer {
-    fn add_track(&mut self, db: &DB, track_uuid: String, _path: String) {
+    fn add_track(&mut self, db: &DB, track_uuid: String) {
         self.tracks_ids.push(track_uuid);
         _ = db.update_in_db(self);
     }

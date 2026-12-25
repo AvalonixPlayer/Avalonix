@@ -127,8 +127,13 @@ impl PlayQueue {
         let db = db.clone();
         thread::spawn(move || -> anyhow::Result<()> {
             loop {
-                Self::play_loop(queue.clone(), player.clone(), db.clone())
-                    .unwrap_or_else(|err| error(err));
+                if let Err(err) = Self::play_loop(queue.clone(), player.clone(), db.clone()) {
+                    let mut guard = queue.lock_unw();
+                    if let Some(cur) = guard.current_uuid.clone() {
+                        _ = guard.remove_track(cur).map_err(|e| error(e));
+                    }
+                    error(err);
+                }
 
                 sleep(Duration::from_millis(100));
             }
