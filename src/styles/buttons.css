@@ -38,9 +38,11 @@
 .button.playable.track-button {
     --button-scale: 105%;
     --border-radius: 10px;
+    --banner: "";
+    overflow: hidden;
     height: 70px;
     display: grid;
-    grid-template-columns: 75px 250px 200px 1fr;
+    grid-template-columns: 75px 250px 150px 10px 1fr;
     gap: 25px;
 
     margin-left: 5px;

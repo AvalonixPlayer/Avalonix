@@ -23,7 +23,7 @@ use crate::{
     disk::db::DB,
     logger::{debug, error, fatal, info},
     media::{
-        cover_get::CoverGet,
+        cover_get::{ALBUM_COVER, CoverGet, TRACK_BANNER},
         media_array::MediaArrayType::{self},
         media_trait::Media,
         playable_type::MediaType,
@@ -234,6 +234,7 @@ impl Track {
         performer: String,
         genre: String,
         cover_path: Option<String>,
+        path_to_banner: Option<String>,
     ) -> Result<()> {
         let old_album = self.album.clone();
         let old_performer = self.performer.clone();
@@ -269,7 +270,13 @@ impl Track {
         if let Some(path) = cover_path {
             let bytes = fs::read(path)?;
             let pic = Picture::unchecked(bytes).build();
-            tag.set_picture(0, pic);
+            tag.set_picture(ALBUM_COVER, pic);
+        }
+
+        if let Some(path) = path_to_banner {
+            let bytes = fs::read(path)?;
+            let pic = Picture::unchecked(bytes).build();
+            tag.set_picture(TRACK_BANNER, pic);
         }
 
         let mut file = std::fs::OpenOptions::new()
@@ -350,14 +357,14 @@ impl Media for Track {
 }
 
 impl CoverGet for Track {
-    fn get_cover_as_uri(&self) -> String {
+    fn get_cover_as_uri(&self, index: usize) -> String {
         let result: Result<String> = if self.source_path == self.path {
             let f = || -> Result<String> {
                 let options = ParseOptions::new().parsing_mode(lofty::config::ParsingMode::Relaxed);
                 let tagged_file = Probe::open(&self.path)?.options(options).read()?;
 
                 if let Some(tag) = tagged_file.primary_tag().or(tagged_file.first_tag()) {
-                    if let Some(picture) = tag.pictures().first() {
+                    if let Some(picture) = tag.pictures().get(index) {
                         let data = picture.data();
 
                         let bs64 = data.to_base64(MIME);

@@ -135,6 +135,7 @@ impl Album {
                     self.performer.clone(),
                     genre,
                     None,
+                    None,
                 )
                 .map_err(|err| error(err.to_string()));
         }

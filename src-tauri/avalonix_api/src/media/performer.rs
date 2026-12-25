@@ -127,6 +127,7 @@ impl Performer {
                     self.title.clone(),
                     genre,
                     None,
+                    None,
                 )
                 .map_err(|err| error(err.to_string()));
         }

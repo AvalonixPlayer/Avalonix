@@ -84,7 +84,8 @@ pub fn run() -> Result<()> {
             commands::set_volume,
             commands::get_volume,
             commands::update_equalizer,
-            commands::get_equalizer
+            commands::get_equalizer,
+            commands::get_track_banner
         ])
         .manage(api.db)
         .manage(api.media_player)

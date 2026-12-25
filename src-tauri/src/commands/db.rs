@@ -11,7 +11,7 @@ use avalonix_api::{
     logger::{error, fatal},
     media::{
         self,
-        cover_get::CoverGet,
+        cover_get::{CoverGet, ALBUM_COVER, TRACK_BANNER},
         play_queue::PlayQueue,
         playable_type::{
             MediaType::{self, Playlist},
@@ -93,7 +93,21 @@ pub async fn get_track_cover(
     let playable = get_playable_by_id(db, MediaType::Track, id).await?;
 
     if let PlayableResult::Track(track) = playable {
-        Ok(track.get_cover_as_uri())
+        Ok(track.get_cover_as_uri(ALBUM_COVER))
+    } else {
+        Err("Expected a track, but got something else".to_string())
+    }
+}
+
+#[tauri::command]
+pub async fn get_track_banner(
+    db: tauri::State<'_, Arc<RwLock<DB>>>,
+    id: String,
+) -> Result<String, String> {
+    let playable = get_playable_by_id(db, MediaType::Track, id).await?;
+
+    if let PlayableResult::Track(track) = playable {
+        Ok(track.get_cover_as_uri(TRACK_BANNER))
     } else {
         Err("Expected a track, but got something else".to_string())
     }
@@ -146,6 +160,7 @@ pub async fn edit_track(
     performer: String,
     genre: String,
     path_to_cover: Option<String>,
+    path_to_banner: Option<String>,
 ) -> Result<(), String> {
     let mut queue = play_queue.lock_unw();
 
@@ -166,7 +181,16 @@ pub async fn edit_track(
 
     db.write()
         .unwrap()
-        .edit_track(track, uuid, title, album, performer, genre, path_to_cover)
+        .edit_track(
+            track,
+            uuid,
+            title,
+            album,
+            performer,
+            genre,
+            path_to_cover,
+            path_to_banner,
+        )
         .map_err(|err| err.to_string())?;
 
     Ok(())
@@ -206,7 +230,7 @@ pub async fn edit_performer(
 #[tauri::command]
 pub async fn convert_cover(cover_path: String) -> Result<String, String> {
     let path = PathBuf::from(cover_path);
-    Ok(path.get_cover_as_uri())
+    Ok(path.get_cover_as_uri(0))
 }
 
 #[tauri::command]

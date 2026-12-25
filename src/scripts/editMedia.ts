@@ -25,6 +25,7 @@ async function spawnForTrack(uuid: string) {
       <input type="text" id="track-edit-performer" placeholder="performer">
       <input type="text" id="track-edit-genre" placeholder="genre">
       <img class="cover album cover-in-library" id="track-edit-cover" src="">
+      <img class="track-banner" id="track-edit-banner" src="">
       <h4 id="track-path"></h4>
   </div>`;
   const track = (
@@ -55,6 +56,16 @@ async function spawnForTrack(uuid: string) {
     cover.src = newCoverUri;
     newCoverPath = newCoverFile;
   });
+  const bannerUri: string = await invoke("get_track_banner", { id: uuid });
+  let newBannerPath: string | null = null;
+  const banner = panel.querySelector("#track-edit-banner") as HTMLImageElement;
+  banner.src = bannerUri;
+  banner.addEventListener("click", async () => {
+    const newBannerFile = await pickFile("Sellect new cover", ["png", "jpg", "jpeg"]);
+    const newCoverUri = await invoke<string>("convert_cover", { coverPath: newBannerFile })
+    banner.src = newCoverUri;
+    newBannerPath = newBannerFile;
+  });
   document.getElementById("apply-media-panel")!.addEventListener("click", async () => {
     console.log(newCoverPath);
     await invoke("edit_track", {
@@ -63,7 +74,8 @@ async function spawnForTrack(uuid: string) {
       album: album.value,
       performer: performer.value,
       genre: genre.value,
-      pathToCover: newCoverPath
+      pathToCover: newCoverPath,
+      pathToBanner: newBannerPath,
     });
   });
 }

@@ -557,8 +557,17 @@ impl DB {
         performer: String,
         genre: String,
         cover_path: Option<String>,
+        path_to_banner: Option<String>,
     ) -> Result<()> {
-        media.edit_metadata(self, title, album, performer, genre, cover_path)?;
+        media.edit_metadata(
+            self,
+            title,
+            album,
+            performer,
+            genre,
+            cover_path,
+            path_to_banner,
+        )?;
         Ok(())
     }
 

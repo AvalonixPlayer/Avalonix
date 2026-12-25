@@ -14,6 +14,8 @@ export const trackButtonTemplate = (track_uuid: string): string =>
     <div>
       <h5 class="track-genre"></h5>
     </div>
+    <div></div>
+    <img class="track-banner">
   </div>`;
 
 export async function fillTracksLibrary() {
@@ -86,8 +88,10 @@ export async function observeTracks() {
           });
 
           let trackCover: string = await invoke("get_track_cover", { id: uuid });
+          let trackBanner: string = await invoke("get_track_banner", { id: uuid });
 
           let trackCoverElement = element.querySelector("img") as HTMLImageElement;
+          let trackBannerElement = element.querySelector(".track-banner") as HTMLImageElement;
 
           trackCoverElement.animate([
             { opacity: 0, transform: 'translateX(-20px)'},
@@ -98,6 +102,13 @@ export async function observeTracks() {
             fill: 'forwards'
           });
 
+          if (trackBanner == "") {
+            trackBannerElement.style.setProperty("--show", "0");
+          }
+          else {
+            trackBannerElement.style.setProperty("--show", "1");
+            trackBannerElement.src = trackBanner;
+          }
           trackCoverElement.src = trackCover;
 
           trackCoverElement.onerror = () => { trackCoverElement.classList.add('broken-cover'); };
