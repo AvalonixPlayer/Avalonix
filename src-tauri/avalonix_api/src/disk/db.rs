@@ -73,6 +73,7 @@ impl DB {
             MediaType::Playlist => &self.playlists_tree,
         };
         tree.insert(key, value)?;
+        debug("Something added to db");
 
         Ok(())
     }
@@ -479,7 +480,7 @@ impl DB {
             .build()
             .unwrap();
 
-        let tracks: Vec<(Vec<Track>, Vec<Track>, Vec<Track>)> = pool.install(|| {
+        let tracks: Vec<(Vec<_>, Vec<_>, Vec<_>)> = pool.install(|| {
             files_paths
                 .par_iter()
                 .filter_map(|path| {
@@ -492,10 +493,10 @@ impl DB {
 
         for i in tracks {
             for track_to_update in i.1 {
-                _ = self.update_in_db(&track_to_update);
+                _ = self.update_in_db(&*track_to_update);
             }
             for track_to_remove in i.2 {
-                _ = self.remove_from_db(&track_to_remove);
+                _ = self.remove_from_db(&*track_to_remove);
             }
         }
 

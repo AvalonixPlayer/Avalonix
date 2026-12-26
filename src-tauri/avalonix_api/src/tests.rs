@@ -58,7 +58,6 @@ mod tests {
         let (s, e) = mpsc::channel();
         let s_arc = s.create_mutex().create_arc();
         let db = DB::open(&s_arc)?;
-        settings.path_removed = true;
 
         db.update(&mut settings);
 
@@ -69,17 +68,6 @@ mod tests {
         debug(format!("albums: {}", albums.len()));
         debug(format!("performers: {}", performers.len()));
 
-        for i in tracks {
-            debug(i);
-        }
-
-        for i in albums {
-            debug(i);
-        }
-
-        for i in performers {
-            debug(i);
-        }
         Ok(())
     }
 

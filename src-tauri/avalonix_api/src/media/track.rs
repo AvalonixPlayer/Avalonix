@@ -2,6 +2,8 @@ use core::fmt;
 use std::{
     fs::{self},
     path::Path,
+    rc::Rc,
+    sync::Arc,
     time::{Duration, UNIX_EPOCH},
 };
 
@@ -56,7 +58,7 @@ impl Track {
     pub fn get_tracks_by_path<P: AsRef<str>>(
         path: P,
         every_tracks_in_db: &[Track],
-    ) -> Result<(Vec<Track>, Vec<Track>, Vec<Track>)> {
+    ) -> Result<(Vec<Arc<Track>>, Vec<Arc<Track>>, Vec<Arc<Track>>)> {
         let fs_metadata = fs::metadata(path.as_ref())?;
         let mut result = vec![];
         let mut new_tracks = vec![];
@@ -64,23 +66,41 @@ impl Track {
 
         let modified = fs_metadata.modified()?.duration_since(UNIX_EPOCH)?;
 
-        if let Ok(cue) = parse_from_file(path.as_ref(), true) {
-            if let Some(track) = every_tracks_in_db
+        let is_cue = Self::is_cue(&path)?;
+
+        if is_cue {
+            let cue = parse_from_file(path.as_ref(), true)?;
+
+            let existing_tracks: Vec<_> = every_tracks_in_db
                 .iter()
-                .find(|track| track.source_path == path.as_ref())
-            {
-                if modified == track.modified {
-                    result.push(track.clone());
+                .filter(|track| track.source_path == path.as_ref())
+                .collect();
+
+            if let Some(first_track) = existing_tracks.first() {
+                if first_track.modified == modified {
+                    for track in existing_tracks {
+                        let rc = Arc::new(track.clone());
+                        result.push(rc);
+                    }
                 } else {
-                    tracks_to_remove.push(track.clone());
-                    let tracks = Self::tracks_from_cue(cue, &path, modified)?;
-                    new_tracks.extend(tracks.clone());
-                    result.extend(tracks);
+                    for track in existing_tracks {
+                        let rc = Arc::new(track.clone());
+                        tracks_to_remove.push(rc);
+                    }
+                    let new_tracks_ques = Self::tracks_from_cue(cue, path, modified)?;
+
+                    for track in new_tracks_ques {
+                        let rc = Arc::new(track);
+                        new_tracks.push(rc);
+                    }
                 }
             } else {
-                let tracks = Self::tracks_from_cue(cue, &path, modified)?;
-                new_tracks.extend(tracks.clone());
-                result.extend(tracks);
+                let new_tracks_ques = Self::tracks_from_cue(cue, path, modified)?;
+
+                for track in new_tracks_ques {
+                    let rc = Arc::new(track);
+                    new_tracks.push(rc);
+                }
             }
         } else {
             if let Some(track) = every_tracks_in_db
@@ -88,17 +108,19 @@ impl Track {
                 .find(|track| track.path == path.as_ref())
             {
                 if modified == track.modified {
-                    result.push(track.clone());
+                    result.push(Arc::new(track.clone()));
                 } else {
-                    tracks_to_remove.push(track.clone());
+                    tracks_to_remove.push(Arc::new(track.clone()));
                     let track = Self::new_track(&path, modified)?;
-                    new_tracks.push(track.clone());
-                    result.push(track);
+                    let rc = Arc::new(track);
+                    new_tracks.push(rc.clone());
+                    result.push(rc);
                 }
             } else {
                 let track = Self::new_track(&path, modified)?;
-                new_tracks.push(track.clone());
-                result.push(track);
+                let rc = Arc::new(track);
+                new_tracks.push(rc.clone());
+                result.push(rc);
             }
         }
 
@@ -224,6 +246,14 @@ impl Track {
         }
 
         Ok(result)
+    }
+
+    fn is_cue<P: AsRef<str>>(path: P) -> Result<bool> {
+        let path = Path::new(path.as_ref());
+        let ext = path
+            .extension()
+            .ok_or_else(|| anyhow!("File have not extension"))?;
+        Ok(ext == "cue")
     }
 
     pub fn edit_metadata(
