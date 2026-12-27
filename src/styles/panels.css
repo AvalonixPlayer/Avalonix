@@ -29,6 +29,7 @@
     align-items: center;
 
     overflow-y: auto;
+    padding-bottom: 10px;
 }
 
 #right-panel {
