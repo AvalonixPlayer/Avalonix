@@ -271,6 +271,7 @@ impl PlayQueue {
         selected_track_index: usize,
         swap_track_index: usize,
     ) -> Result<()> {
+        let mut current_uuid_index = 0;
         match self.shuffle {
             true => {
                 let item = self
@@ -278,15 +279,29 @@ impl PlayQueue {
                     .remove(selected_track_index);
                 self.tracks_uuids_in_queue_shuffled
                     .insert(swap_track_index, item);
+                if let Some(cur_uuid) = &self.current_uuid {
+                    current_uuid_index = self
+                        .tracks_uuids_in_queue_shuffled
+                        .iter()
+                        .position(|track_uuid| **track_uuid == *cur_uuid)
+                        .unwrap();
+                }
             }
             false => {
                 let item = self.tracks_uuids_in_queue_real.remove(selected_track_index);
                 self.tracks_uuids_in_queue_real
                     .insert(swap_track_index, item);
+                if let Some(cur_uuid) = &self.current_uuid {
+                    current_uuid_index = self
+                        .tracks_uuids_in_queue_real
+                        .iter()
+                        .position(|track_uuid| **track_uuid == *cur_uuid)
+                        .unwrap();
+                }
             }
         }
 
-        self.current_uuid_index = swap_track_index;
+        self.current_uuid_index = current_uuid_index;
         self.events_sender
             .lock_unw()
             .send(Event::UpdateQueue)
