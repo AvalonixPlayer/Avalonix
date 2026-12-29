@@ -1,0 +1,27 @@
+#notify {
+    display: flex;
+    position: fixed;
+    z-index: 2;
+
+    background: color-mix(in srgb, var(--second-color), black 40%);
+    border-radius: 10px;
+    padding: 10px;
+
+    right: 0;
+    bottom: var(--playback-panel-height);
+    width: 250px;
+    height: 150px;
+    overflow-y: auto;
+    overflow-x: hidden;
+
+
+    justify-content: center;
+}
+
+#notify h4 {
+    margin: 0;
+    min-width: 0;
+    width: 100%;
+    word-break: break-all;
+    text-align: center;
+}

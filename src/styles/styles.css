@@ -11,7 +11,7 @@
 @import "inputs.css";
 @import "contextMenu.css";
 @import "mediaPanel.css";
-@import "equalizerLines.css";
+@import "notify.css";
 
 :root {
     --font-family: Verdana;

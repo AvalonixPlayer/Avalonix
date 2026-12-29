@@ -1,4 +1,6 @@
+import { listen } from "@tauri-apps/api/event";
 import { updateLibrary } from "./scripts/library";
+import { sendNotify } from "./scripts/notify";
 import { initPlayqueueControll } from "./scripts/playQueue";
 import { resize } from "./scripts/resizeControll";
 import { initSettingsTab, loadTheme, themeProcess } from "./scripts/settings";
@@ -10,6 +12,9 @@ window.addEventListener("DOMContentLoaded", async () => {
 });
 
 async function init() {
+  await listen("library-updated", async () => {
+    sendNotify("The library has been updated");
+  })
   await initTabs();
   await resize();
   await initSliders();
