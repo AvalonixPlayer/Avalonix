@@ -1,11 +1,19 @@
 <center><h1>Avalonix</h1></center>
 
 
-<img width="1920" height="1080" alt="изображение" src="github/prev.jpg" />
+<img width="1920" height="1080" alt="image" src="github/prev.jpg" />
+
+<p align="center">
+    <img src="https://img.shields.io/github/downloads/AvalonixPlayer/Avalonix/total?style=flat-square&color=blue">
+    <img src="https://img.shields.io/github/languages/code-size/AvalonixPlayer/Avalonix?style=flat-square&color=blue">
+    <img src="https://img.shields.io/github/languages/code-size/AvalonixPlayer/Avalonix?style=flat-square&color=blue">
+</p>
+
 
 # About
 
-Avalonix is ​​a completely free, open-source audio player. We make it so we'd want to use it ourselves.
+Avalonix is a project that I worked on almost entirely by myself for two years (this can be seen in the commit history and the legacy version).
+This is a completely free and open-source music player.
 
 # Features
 - Library scaning ❎
