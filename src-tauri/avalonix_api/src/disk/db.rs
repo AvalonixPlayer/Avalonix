@@ -1,5 +1,6 @@
 use std::{
     collections::{BTreeMap, HashMap, HashSet},
+    fmt::Debug,
     format, fs,
     sync::{Arc, Mutex, mpsc::Sender},
     vec,
@@ -451,10 +452,52 @@ impl DB {
         Ok(playlists)
     }
 
+    pub fn add_temporary_tracks<P: AsRef<str>>(&self, path: P) -> Result<Vec<String>> {
+        let every_tracks = self.get_every_track()?;
+        let mut res = vec![];
+        let tracks: Vec<_> = every_tracks
+            .iter()
+            .filter(|track| track.source_path == path.as_ref())
+            .collect();
+        if !tracks.is_empty() {
+            for track in tracks {
+                let uuid = track.uuid.clone();
+                res.push(uuid);
+            }
+        } else {
+            let tracks: (Vec<_>, Vec<_>, Vec<_>) = Track::get_tracks_by_path(path, &[], true)?;
+            for track in tracks.1 {
+                let uuid = track.uuid.clone();
+                res.push(uuid);
+                _ = self.add_to_db(&*track);
+            }
+        }
+        Ok(res)
+    }
+
+    pub fn remove_temporary_tracks(&self) -> Result<()> {
+        let mut tracks = self.get_every_track()?;
+        tracks.retain(|track| {
+            if track.temporary {
+                _ = self.remove_from_db(&*track);
+                false
+            } else {
+                true
+            }
+        });
+        Ok(())
+    }
+
     pub fn update(&self, settings: &mut UserSettings) -> Result<()> {
         let tracks = &self.get_every_track()?[0..];
 
         let mut files_paths = vec![];
+
+        let temporary_tracks: Vec<_> = tracks.iter().filter(|track| track.temporary).collect();
+        let temporary_tracks_paths: Vec<_> = temporary_tracks
+            .iter()
+            .map(|track| track.source_path.clone())
+            .collect();
 
         for folder in &settings.library_paths {
             let folder = glob::Pattern::escape(folder);
@@ -475,6 +518,8 @@ impl DB {
             }
         }
 
+        files_paths.retain(|path| !temporary_tracks_paths.contains(path));
+
         let pool = rayon::ThreadPoolBuilder::new()
             .num_threads(8)
             .build()
@@ -484,7 +529,7 @@ impl DB {
             files_paths
                 .par_iter()
                 .filter_map(|path| {
-                    Track::get_tracks_by_path(path, tracks)
+                    Track::get_tracks_by_path(path, tracks, false)
                         .inspect_err(|err| error(err))
                         .ok()
                 })

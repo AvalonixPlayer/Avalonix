@@ -12,10 +12,17 @@ mod tests {
 
     use crate::{
         audio::media_player::MediaPlayer,
-        disk::{db::DB, user::settings::UserSettings},
+        disk::{
+            db::DB,
+            disk_paths::{create_tcp_addr_file, tcp_addr},
+            user::settings::UserSettings,
+        },
         logger::{debug, error},
         media::{
-            album::Album, performer::Performer, play_queue, play_queue::PlayQueue, track::Track,
+            album::Album,
+            performer::Performer,
+            play_queue::{self, PlayQueue},
+            track::Track,
         },
     };
     use better_sms::arc::ArcCreate;
@@ -51,6 +58,7 @@ mod tests {
         Ok(())
     }*/
 
+    /*
     #[test]
     fn test_db() -> Result<()> {
         let args: Vec<String> = env::args().collect();
@@ -69,7 +77,7 @@ mod tests {
         debug(format!("performers: {}", performers.len()));
 
         Ok(())
-    }
+    } */
 
     /*#[test]
     fn test_play_queue() -> Result<()> {

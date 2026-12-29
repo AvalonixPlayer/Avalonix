@@ -51,6 +51,7 @@ pub struct Track {
     pub start_time: Duration,
     #[ts(skip)]
     pub end_time: Duration,
+    pub temporary: bool,
 }
 
 impl Track {
@@ -58,6 +59,7 @@ impl Track {
     pub fn get_tracks_by_path<P: AsRef<str>>(
         path: P,
         every_tracks_in_db: &[Track],
+        temporary: bool,
     ) -> Result<(Vec<Arc<Track>>, Vec<Arc<Track>>, Vec<Arc<Track>>)> {
         let fs_metadata = fs::metadata(path.as_ref())?;
         let mut result = vec![];
@@ -67,6 +69,26 @@ impl Track {
         let modified = fs_metadata.modified()?.duration_since(UNIX_EPOCH)?;
 
         let is_cue = Self::is_cue(&path)?;
+
+        if temporary {
+            if is_cue {
+                let cue = parse_from_file(path.as_ref(), true)?;
+
+                let tracks = Self::tracks_from_cue(cue, path, modified, temporary)?;
+
+                for track in tracks {
+                    let rc = Arc::new(track.clone());
+                    result.push(rc.clone());
+                    new_tracks.push(rc);
+                }
+            } else {
+                let track = Self::new_track(&path, modified, temporary)?;
+                let rc = Arc::new(track);
+                new_tracks.push(rc.clone());
+                result.push(rc);
+            }
+            return Ok((result, new_tracks, tracks_to_remove));
+        };
 
         if is_cue {
             let cue = parse_from_file(path.as_ref(), true)?;
@@ -87,7 +109,7 @@ impl Track {
                         let rc = Arc::new(track.clone());
                         tracks_to_remove.push(rc);
                     }
-                    let new_tracks_ques = Self::tracks_from_cue(cue, path, modified)?;
+                    let new_tracks_ques = Self::tracks_from_cue(cue, path, modified, temporary)?;
 
                     for track in new_tracks_ques {
                         let rc = Arc::new(track);
@@ -95,7 +117,7 @@ impl Track {
                     }
                 }
             } else {
-                let new_tracks_ques = Self::tracks_from_cue(cue, path, modified)?;
+                let new_tracks_ques = Self::tracks_from_cue(cue, path, modified, temporary)?;
 
                 for track in new_tracks_ques {
                     let rc = Arc::new(track);
@@ -111,13 +133,13 @@ impl Track {
                     result.push(Arc::new(track.clone()));
                 } else {
                     tracks_to_remove.push(Arc::new(track.clone()));
-                    let track = Self::new_track(&path, modified)?;
+                    let track = Self::new_track(&path, modified, temporary)?;
                     let rc = Arc::new(track);
                     new_tracks.push(rc.clone());
                     result.push(rc);
                 }
             } else {
-                let track = Self::new_track(&path, modified)?;
+                let track = Self::new_track(&path, modified, temporary)?;
                 let rc = Arc::new(track);
                 new_tracks.push(rc.clone());
                 result.push(rc);
@@ -127,7 +149,7 @@ impl Track {
         Ok((result, new_tracks, tracks_to_remove))
     }
 
-    fn new_track<P: AsRef<str>>(path: P, modified: Duration) -> Result<Track> {
+    fn new_track<P: AsRef<str>>(path: P, modified: Duration, temporary: bool) -> Result<Track> {
         let options = ParseOptions::new().parsing_mode(lofty::config::ParsingMode::Relaxed);
         let tagged_file = Probe::open(&path.as_ref())?
             .options(options)
@@ -174,12 +196,18 @@ impl Track {
             genre,
             start_time: Duration::new(0, 0),
             end_time: tagged_file.properties().duration(),
+            temporary,
         };
         debug(format!("track: {} loaded without hash", result.uuid));
         Ok(result)
     }
 
-    fn tracks_from_cue<P: AsRef<str>>(cue: Cue, path: P, modified: Duration) -> Result<Vec<Track>> {
+    fn tracks_from_cue<P: AsRef<str>>(
+        cue: Cue,
+        path: P,
+        modified: Duration,
+        temporary: bool,
+    ) -> Result<Vec<Track>> {
         let mut result = vec![];
 
         let p = Path::new(path.as_ref()).parent().unwrap();
@@ -241,6 +269,7 @@ impl Track {
                     genre: genre.clone(),
                     start_time: start_time,
                     end_time: end_time,
+                    temporary,
                 });
             }
         }

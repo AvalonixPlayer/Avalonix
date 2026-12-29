@@ -1,7 +1,7 @@
-use std::thread;
+use std::{fs, process::exit, thread};
 
 use anyhow::Result;
-use avalonix_api::{events::Event, logger::debug};
+use avalonix_api::{disk::disk_paths::write_to_error_file, events::Event, logger::debug};
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, TrayIconBuilder, TrayIconEvent},
@@ -15,8 +15,14 @@ pub mod api;
 pub mod commands;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
-pub fn run() -> Result<()> {
-    let api = init_api()?;
+pub async fn run() -> Result<()> {
+    let api = match init_api().await {
+        Ok(api) => api,
+        Err(err) => {
+            write_to_error_file(err.to_string());
+            exit(1);
+        }
+    };
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_prevent_default::init())
