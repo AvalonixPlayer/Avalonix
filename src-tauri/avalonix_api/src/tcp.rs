@@ -8,7 +8,7 @@ use std::{
 use anyhow::Result;
 use better_sms::mutex::MutexWork;
 use tokio::{
-    io::{AsyncWriteExt, Interest},
+    io::{AsyncReadExt, AsyncWriteExt, Interest},
     net::{TcpListener, TcpStream},
     task::JoinHandle,
 };
@@ -23,39 +23,30 @@ use crate::{
 };
 
 pub async fn handle_stream(
-    socket: TcpStream,
+    mut socket: TcpStream,
     db: Arc<RwLock<DB>>,
     queue: Arc<Mutex<PlayQueue>>,
 ) -> Result<()> {
-    loop {
-        let ready = socket
-            .ready(Interest::READABLE | Interest::WRITABLE)
-            .await?;
-        if ready.is_readable() {
-            let mut data = vec![0; 1024];
-            match socket.try_read(&mut data) {
-                Ok(0) => {
-                    break;
-                }
-                Ok(n) => {
-                    let path = String::from_utf8_lossy(&data[..n]).to_string();
-                    let db = db.read().unwrap();
-                    if let Ok(tracks) = db.add_temporary_tracks(path.trim()) {
-                        let mut queue_guard = queue.lock_unw();
-                        _ = queue_guard.add_tracks(tracks).map_err(|err| error(err));
-                    }
+    let mut path = String::new();
 
-                    break;
-                }
-                Err(ref e) if e.kind() == std::io::ErrorKind::WouldBlock => {
-                    continue;
-                }
-                _ => {
-                    break;
-                }
+    socket.read_to_string(&mut path).await?;
+
+    let path = path.trim().to_string();
+    if path.is_empty() {
+        return Ok(());
+    }
+
+    tokio::task::spawn_blocking(move || {
+        let db_guard = db.read().unwrap();
+        if let Ok(tracks) = db_guard.add_temporary_tracks(&path) {
+            let mut queue_guard = queue.lock_unw();
+            if let Err(err) = queue_guard.add_tracks(tracks) {
+                error(err);
             }
         }
-    }
+    })
+    .await?;
+
     Ok(())
 }
 
@@ -78,9 +69,13 @@ pub async fn run_listener(
                     error(err);
                 }
                 Ok((stream, _socket_addr)) => {
-                    _ = handle_stream(stream, db.clone(), queue.clone())
-                        .await
-                        .inspect_err(|err| error(err));
+                    let db = db.clone();
+                    let queue = queue.clone();
+                    tokio::spawn(async move {
+                        if let Err(err) = handle_stream(stream, db, queue).await {
+                            error(err);
+                        }
+                    });
                 }
             }
         }
