@@ -113,16 +113,16 @@ async function initControllQueueButtons() {
   await listen("queue-updated", async () => {
     await fillQueue();
   })
+}
 
-  async function updatePauseButton() {
-    let paused = await invoke<boolean>("get_media_player_state");
+async function updatePauseButton() {
+  let paused = await invoke<boolean>("get_media_player_state");
 
-    if (paused) {
-      (document.getElementById("pause-track-button")?.querySelector("img") as HTMLImageElement).src = "/play.png";
-    }
-    else {
-      (document.getElementById("pause-track-button")?.querySelector("img") as HTMLImageElement).src = "/pause.png";
-    }
+  if (paused) {
+    (document.getElementById("pause-track-button")?.querySelector("img") as HTMLImageElement).src = "/play.png";
+  }
+  else {
+    (document.getElementById("pause-track-button")?.querySelector("img") as HTMLImageElement).src = "/pause.png";
   }
 }
 
@@ -134,20 +134,30 @@ async function initControllTrackTime() {
 
   let userSelecting = false;
 
-  slider.addEventListener("pointerdown", () => { userSelecting = true });
-  slider.addEventListener("pointerup", () => { userSelecting = false });
+  slider.addEventListener("pointerdown", async() => {
+    userSelecting = true;
+    let curent_state = await invoke<boolean>("get_media_player_state");
+    if (!curent_state) await invoke("switch_media_player_state");
+    await updatePauseButton();
+  });
+
+  slider.addEventListener("pointerup", async () => {
+    userSelecting = false;
+    let value = slider.value;
+    await invoke("try_seek", { pos: Number.parseInt(value) });
+    await invoke("switch_media_player_state");
+    await updatePauseButton();
+  });
 
   setInterval(async () => {
-    let maxValue = await invoke<number>("get_media_player_end_pos");
-    if (userSelecting) {
-      await invoke("try_seek", {pos: Number.parseInt(slider.value)});
-    }
-    else {
-      let value = await invoke<number>("get_current_media_player_pos");
-      slider.max = maxValue.toString();
-      slider.value = value.toString();
+    if (!userSelecting) {
+      let track_time = await invoke<number>("get_current_media_player_pos");
+      let track_max = await invoke<number>("get_media_player_end_pos");
+      slider.value = track_time.toString();
+      slider.max = track_max.toString();
       updateSlider(slider);
     }
+
     playedTime.textContent = toMMSS(Number.parseInt(slider.value));
     leftTime.textContent = toMMSS(Number.parseInt(slider.max) - Number.parseInt(slider.value));
   }, 100)
