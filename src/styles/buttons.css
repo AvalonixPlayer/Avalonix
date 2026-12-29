@@ -14,8 +14,29 @@
     transition: ease 0.2s;
 }
 
+#track-preview-in-queue-control {
+    background: color-mix(in srgb, var(--accent-color) 15%, transparent);
+    border-radius: 10px;
+    justify-self: center;
+    align-self: center;
+    padding: 10px;
+    transition: ease 0.2s;
+}
+
+#track-preview-in-queue-control:hover {
+    background: var(--accent-color) !important;
+    border-radius: 10px;
+}
+
+#track-preview-in-queue-control:active{
+    scale: 1.05;
+}
+
 
 .button.left-panel-button {
+    --last-pick: 0;
+    background: rgb(from var(--accent-color) r g b / var(--last-pick));;
+    border-radius: 10px;
     --button-scale: 110%;
     padding: 30px;
     width: 50px;
@@ -27,7 +48,7 @@
 }
 
 .button:hover {
-    background: var(--accent-color);
+    background: var(--accent-color) !important;
     border-radius: var(--border-radius);
 }
 
@@ -47,6 +68,11 @@
 
     margin-left: 5px;
     margin-bottom: 10px;
+}
+
+.button.playable {
+    background: color-mix(in srgb, var(--accent-color) 15%, transparent);
+    border-radius: 10px;
 }
 
 .button.playable.track-button > div {
