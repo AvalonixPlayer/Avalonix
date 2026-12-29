@@ -12,10 +12,14 @@ export async function showMedia(source: MediaType, uuid: string) {
   let tracksIds = await getTracksIds(source, uuid);
   switch (source) {
     case "Album":
+    let list = document.getElementById("media-show-result-albums");
+    list!.innerHTML = "";
       await fillTracks(tracksIds!);
       break;
     case "Performer":
       {
+        let list = document.getElementById("media-show-result-albums");
+        list!.innerHTML = "";
         let albumsNamesWithId = await loadAlbums(tracksIds!);
         await fillTracks(tracksIds!);
         await fillAlbums( albumsNamesWithId);
@@ -23,6 +27,8 @@ export async function showMedia(source: MediaType, uuid: string) {
       break;
     case "Playlist":
       {
+        let list = document.getElementById("media-show-result-albums");
+        list!.innerHTML = "";
         let albumsNamesWithId = await loadAlbums(tracksIds!);
         await fillTracks(tracksIds!);
         await fillAlbums(albumsNamesWithId);
