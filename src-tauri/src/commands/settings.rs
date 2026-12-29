@@ -1,16 +1,12 @@
-use std::{
-    fs,
-    sync::{Arc, Mutex},
-};
+use std::sync::{Arc, Mutex};
 
 use avalonix_api::{
     audio::{
-        equalizer::{self, EqualizerSettings},
+        equalizer::EqualizerSettings,
         media_player::MediaPlayer,
     },
     disk::user::{settings::UserSettings, theme::Theme},
 };
-use base64::{engine::general_purpose, Engine};
 use better_sms::mutex::MutexWork;
 use tauri::{AppHandle, Emitter};
 

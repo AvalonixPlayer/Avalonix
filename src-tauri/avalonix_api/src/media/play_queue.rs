@@ -12,7 +12,7 @@ use crate::{
     audio::media_player::MediaPlayer,
     disk::db::DB,
     events::Event,
-    logger::{error, fatal},
+    logger::error,
     media::playable_type::MediaType::Track,
 };
 

@@ -1,7 +1,7 @@
-use std::{fs, process::exit, thread};
+use std::{process::exit, thread};
 
 use anyhow::Result;
-use avalonix_api::{disk::disk_paths::write_to_error_file, events::Event, logger::debug};
+use avalonix_api::{disk::disk_paths::write_to_error_file, events::Event};
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, TrayIconBuilder, TrayIconEvent},

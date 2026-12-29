@@ -1,6 +1,5 @@
 use std::{
-    collections::{BTreeMap, HashMap, HashSet},
-    fmt::Debug,
+    collections::BTreeMap,
     format, fs,
     sync::{Arc, Mutex, mpsc::Sender},
     vec,
@@ -26,7 +25,7 @@ use crate::{
         media_trait::Media,
         performer::Performer,
         playable_type::{MediaType, PlayableResult},
-        playlist::{self, Playlist},
+        playlist::Playlist,
         track::Track,
     },
 };

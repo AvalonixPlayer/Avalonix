@@ -1,7 +1,5 @@
 use std::{
     fs::File,
-    ops::Deref,
-    ptr::null,
     sync::{
         Arc, Mutex,
         mpsc::{self, Receiver, Sender},
@@ -12,17 +10,16 @@ use std::{
 
 use anyhow::{Context, Result, anyhow};
 use better_sms::mutex::MutexWork;
-use rkyv::DeserializeUnsized;
 use rodio::{
-    Decoder, DeviceTrait, MixerDeviceSink, Player, Source,
+    Decoder, MixerDeviceSink, Player,
     cpal::{self, traits::HostTrait},
 };
 
 use crate::{
-    audio::equalizer::{self, EqState, Equalizer, EqualizerSettings},
+    audio::equalizer::{EqState, Equalizer, EqualizerSettings},
     events::Event::{self, VolumeChanged},
-    logger::{self, debug, error, fatal},
-    media::track::{self, Track},
+    logger::error,
+    media::track::Track,
 };
 
 pub struct MediaPlayer {

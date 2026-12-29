@@ -1,11 +1,9 @@
 use std::{
-    env, fs,
+    env,
     sync::{
         mpsc::{self, Receiver},
         Arc, Mutex, RwLock,
     },
-    thread,
-    time::Duration,
 };
 
 use anyhow::{anyhow, Result};

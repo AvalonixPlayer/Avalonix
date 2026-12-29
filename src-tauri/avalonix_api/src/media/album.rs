@@ -4,7 +4,7 @@ use std::{
     format, vec,
 };
 
-use anyhow::{Result, anyhow};
+use anyhow::Result;
 use rkyv::{Archive, Deserialize, Serialize, rancor::Error};
 use ts_rs::TS;
 use uuid::Uuid;
@@ -12,10 +12,7 @@ use uuid::Uuid;
 use crate::{
     disk::db::DB,
     logger::{debug, error},
-    media::{
-        cover_get::CoverGet, media_array::MediaArray, media_trait::Media, playable_type::MediaType,
-        track::Track,
-    },
+    media::{media_array::MediaArray, media_trait::Media, playable_type::MediaType, track::Track},
 };
 
 #[derive(Archive, Deserialize, Serialize, serde::Serialize, serde::Deserialize, TS, Clone)]
@@ -207,6 +204,6 @@ impl MediaArray for Album {
 
     fn create_new_for_track(db: &DB, track: &Track) {
         let album = Self::create_new_album(track, vec![track.uuid.clone()]);
-        db.add_to_db(&album);
+        _ = db.add_to_db(&album);
     }
 }

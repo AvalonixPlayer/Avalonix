@@ -2,7 +2,6 @@ use core::fmt;
 use std::{
     fs::{self},
     path::Path,
-    rc::Rc,
     sync::Arc,
     time::{Duration, UNIX_EPOCH},
 };
@@ -23,7 +22,7 @@ use uuid::Uuid;
 
 use crate::{
     disk::db::DB,
-    logger::{debug, error, fatal, info},
+    logger::{debug, error, info},
     media::{
         cover_get::{ALBUM_COVER, CoverGet, TRACK_BANNER},
         media_array::MediaArrayType::{self},

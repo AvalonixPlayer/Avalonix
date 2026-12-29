@@ -199,6 +199,6 @@ impl MediaArray for Performer {
 
     fn create_new_for_track(db: &DB, track: &Track) {
         let album = Self::create_new_performer(track, vec![track.uuid.clone()]);
-        db.add_to_db(&album);
+        _ = db.add_to_db(&album);
     }
 }

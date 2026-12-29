@@ -1,6 +1,5 @@
 use std::{fs, path::PathBuf};
 
-use anyhow::Result;
 use rustc_serialize::base64::{MIME, ToBase64};
 
 pub static ALBUM_COVER: usize = 0;

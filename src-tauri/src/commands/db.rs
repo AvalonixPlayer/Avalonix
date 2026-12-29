@@ -1,23 +1,19 @@
 use std::{
-    collections::{BTreeMap, HashMap},
-    fs,
+    collections::BTreeMap,
     path::PathBuf,
     sync::{Arc, Mutex, RwLock},
 };
 
 use avalonix_api::{
-    audio::media_player::MediaPlayer,
     disk::{db::DB, sort_by::SortBy, user::settings::UserSettings},
-    logger::{error, fatal},
     media::{
         self,
         cover_get::{CoverGet, ALBUM_COVER, TRACK_BANNER},
         play_queue::PlayQueue,
         playable_type::{
-            MediaType::{self, Playlist},
+            MediaType::{self},
             PlayableResult,
         },
-        playlist,
     },
 };
 use better_sms::mutex::MutexWork;
@@ -199,8 +195,8 @@ pub async fn edit_track(
 #[tauri::command]
 pub async fn edit_album(
     db: tauri::State<'_, Arc<RwLock<DB>>>,
-    settings: tauri::State<'_, Arc<Mutex<UserSettings>>>,
-    play_queue: tauri::State<'_, Arc<Mutex<PlayQueue>>>,
+    _settings: tauri::State<'_, Arc<Mutex<UserSettings>>>,
+    _play_queue: tauri::State<'_, Arc<Mutex<PlayQueue>>>,
     uuid: String,
     title: String,
     performer: String,
@@ -215,8 +211,8 @@ pub async fn edit_album(
 #[tauri::command]
 pub async fn edit_performer(
     db: tauri::State<'_, Arc<RwLock<DB>>>,
-    settings: tauri::State<'_, Arc<Mutex<UserSettings>>>,
-    play_queue: tauri::State<'_, Arc<Mutex<PlayQueue>>>,
+    _settings: tauri::State<'_, Arc<Mutex<UserSettings>>>,
+    _play_queue: tauri::State<'_, Arc<Mutex<PlayQueue>>>,
     uuid: String,
     title: String,
 ) -> Result<(), String> {

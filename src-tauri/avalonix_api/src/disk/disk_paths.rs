@@ -1,7 +1,6 @@
 use std::{
     env,
-    fs::{self, File, OpenOptions},
-    io::{Read, Write},
+    fs::{self, File},
     path::PathBuf,
 };
 

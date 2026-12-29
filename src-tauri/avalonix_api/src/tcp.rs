@@ -1,14 +1,9 @@
-use std::{
-    fs,
-    sync::{Arc, Mutex, RwLock},
-    thread,
-    time::Duration,
-};
+use std::sync::{Arc, Mutex, RwLock};
 
 use anyhow::Result;
 use better_sms::mutex::MutexWork;
 use tokio::{
-    io::{AsyncReadExt, AsyncWriteExt, Interest},
+    io::{AsyncReadExt, AsyncWriteExt},
     net::{TcpListener, TcpStream},
     task::JoinHandle,
 };
@@ -18,7 +13,7 @@ use crate::{
         db::DB,
         disk_paths::{create_tcp_addr_file, tcp_addr},
     },
-    logger::{debug, error},
+    logger::error,
     media::play_queue::PlayQueue,
 };
 
