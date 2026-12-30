@@ -15,11 +15,13 @@
 }
 
 #track-preview-in-queue-control {
+    --active-secondary-in-queue-controll: 1;
+    --j: center;
     background: color-mix(in srgb, var(--accent-color) 15%, transparent);
     border-radius: 10px;
-    justify-self: center;
-    align-self: center;
-    padding: 10px;
+    justify-self: var(--j);
+    align-self: var(--j);
+    padding: calc(var(--active-secondary-in-queue-controll) * 10);
     transition: ease 0.2s;
 }
 

@@ -328,29 +328,33 @@ impl DB {
         match media_type {
             MediaType::Track => self
                 .get_every_track()?
-                .into_iter()
-                .find(|t| t.uuid == *id)
+                .par_iter()
+                .find_first(|t| t.uuid == *id)
+                .cloned()
                 .map(PlayableResult::Track)
                 .ok_or_else(|| anyhow!("Track with id {} not found", id)),
 
             MediaType::Album => self
                 .get_every_album()?
-                .into_iter()
-                .find(|a| a.uuid == *id)
+                .par_iter()
+                .find_first(|a| a.uuid == *id)
+                .cloned()
                 .map(PlayableResult::Album)
                 .ok_or_else(|| anyhow!("Album with id {} not found", id)),
 
             MediaType::Performer => self
                 .get_every_performer()?
-                .into_iter()
-                .find(|p| p.uuid == *id)
+                .par_iter()
+                .find_first(|p| p.uuid == *id)
+                .cloned()
                 .map(PlayableResult::Performer)
                 .ok_or_else(|| anyhow!("Performer with id {} not found", id)),
 
             MediaType::Playlist => self
                 .get_every_playlist()?
-                .into_iter()
-                .find(|p| p.uuid == *id)
+                .par_iter()
+                .find_first(|p| p.uuid == *id)
+                .cloned()
                 .map(PlayableResult::Playlist)
                 .ok_or_else(|| anyhow!("Playlist with id {} not found", id)),
         }

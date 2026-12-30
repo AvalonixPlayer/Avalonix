@@ -72,6 +72,7 @@
     padding-left: 20px;
     grid-template-columns: 80px 180px;
     overflow: hidden;
+    padding-bottom: 20px;
 }
 
 #track-preview-in-queue-control > div > * {
