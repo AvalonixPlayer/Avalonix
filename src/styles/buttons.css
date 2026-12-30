@@ -21,7 +21,7 @@
     border-radius: 10px;
     justify-self: var(--j);
     align-self: var(--j);
-    padding: calc(var(--active-secondary-in-queue-controll) * 10);
+    padding: calc(var(--active-secondary-in-queue-controll) * 10px);
     transition: ease 0.2s;
 }
 
